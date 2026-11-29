@@ -2082,7 +2082,8 @@
             const docName = typeof doc === 'object' ? (doc.name || JSON.stringify(doc)) : doc;
             text += `• ${docName}\n`;
         });
-        text += `\nMaha E-Seva Kendra`;
+        const branchFooterName = @json(Auth::user()?->branch?->name ?? Auth::user()?->tenant?->name ?? 'Maha E-Seva Kendra');
+        text += `\n${branchFooterName}`;
 
         if (navigator.clipboard && window.isSecureContext) {
             navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text));
