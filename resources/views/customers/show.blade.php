@@ -867,6 +867,26 @@
                 <i class="fa-solid fa-phone"></i>
                 <span><strong>Phone:</strong> <a href="tel:{{ $customer->mobile }}" style="color: #0284c7; text-decoration: none; font-family: var(--font-mono); font-weight: 700;">{{ $customer->mobile }}</a></span>
             </div>
+            <div class="cust-info-item" title="Alternate Mobile Number">
+                <i class="fa-solid fa-phone-volume"></i>
+                <span><strong>Alt Phone:</strong>
+                    @if($customer->alternate_mobile)
+                        <a href="tel:{{ $customer->alternate_mobile }}" style="color: #0284c7; text-decoration: none; font-family: var(--font-mono); font-weight: 700;">{{ $customer->alternate_mobile }}</a>
+                    @else
+                        Not set
+                    @endif
+                </span>
+            </div>
+            <div class="cust-info-item" title="Email ID">
+                <i class="fa-solid fa-envelope"></i>
+                <span><strong>Email:</strong>
+                    @if($customer->email)
+                        <a href="mailto:{{ $customer->email }}" style="color: #0284c7; text-decoration: none; font-weight: 600;">{{ $customer->email }}</a>
+                    @else
+                        Not set
+                    @endif
+                </span>
+            </div>
             <div class="cust-info-item" title="Birth Date / Age">
                 <i class="fa-solid fa-cake-candles"></i>
                 <span><strong>DOB:</strong> {{ $customer->birth_date ? $customer->birth_date->format('d M Y') : 'Not set' }}</span>
@@ -879,12 +899,6 @@
                 <i class="fa-solid fa-location-dot"></i>
                 <span><strong>Location:</strong> {{ $customer->address ?? ($customer->city ?? 'Pune') }}</span>
             </div>
-            @if($customer->email)
-                <div class="cust-info-item" title="Email">
-                    <i class="fa-solid fa-envelope"></i>
-                    <span><strong>Email:</strong> {{ $customer->email }}</span>
-                </div>
-            @endif
             <div class="cust-info-item" title="Registration Date">
                 <i class="fa-regular fa-calendar-check"></i>
                 <span><strong>Registered:</strong> {{ $customer->created_at->format('d M Y') }}</span>
