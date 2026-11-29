@@ -1463,24 +1463,13 @@
             <div class="pocket-card-body">
                 <form id="quick-go-form" action="javascript:void(0);" method="POST" onsubmit="executeQuickGo(event); return false;">
                     @csrf
-                    <!-- 1. Customer Name -->
-                    <div style="margin-bottom: 14px;">
-                        <label class="pocket-label" for="fe_name">
-                            Customer Name
-                        </label>
-                        <input type="text" id="fe_name" name="customer_name" class="pocket-input" 
-                               placeholder="e.g. VINOD KADAM" autocomplete="off"
-                               style="text-transform: uppercase;" autofocus
-                               onkeydown="if(event.key==='Enter'){event.preventDefault(); event.stopPropagation(); executeQuickGo(event);}">
-                    </div>
-
-                    <!-- 2. Mobile Number -->
+                    <!-- Mobile Number -->
                     <div style="margin-bottom: 14px;">
                         <label class="pocket-label required" for="fe_mobile">
                             Mobile Number
                         </label>
                         <input type="tel" id="fe_mobile" name="mobile" class="pocket-input font-mono" required 
-                               placeholder="10 Digits (e.g. 9527667881)" maxlength="10" pattern="[0-9]{10}" autocomplete="off"
+                               placeholder="10 Digits (e.g. 9527667881)" maxlength="10" pattern="[0-9]{10}" autocomplete="off" autofocus
                                onkeydown="if(event.key==='Enter'){event.preventDefault(); event.stopPropagation(); executeQuickGo(event);}">
                     </div>
 
@@ -1496,7 +1485,7 @@
 
                     <div class="pocket-hint-note">
                         <i class="fa-solid fa-circle-check" style="color: #0284c7;"></i> 
-                        Enter Mobile & Name, then click <strong>Go</strong>. Loads existing or prompts to create new!
+                        Enter Mobile Number, then click <strong>Go</strong>. Loads existing or prompts to create new!
                     </div>
                 </form>
             </div>
@@ -2780,7 +2769,7 @@ function executeQuickGo(e, confirmCreate = false) {
     const btnGo = document.getElementById('btn-go');
 
     const mobile = mobileInput.value.trim().replace(/[^0-9]/g, '');
-    const name = nameInput.value.trim();
+    const name = nameInput ? nameInput.value.trim() : '';
 
     if (mobile.length !== 10) {
         alert('Please enter a valid 10-digit mobile number');
@@ -5345,8 +5334,10 @@ function resetEntireDesk() {
     lockCustomerFields();
 
     // Reset Left Form
-    document.getElementById('fe_name').value = '';
-    document.getElementById('fe_mobile').value = '';
+    const feNameEl = document.getElementById('fe_name');
+    if (feNameEl) feNameEl.value = '';
+    const feMobEl = document.getElementById('fe_mobile');
+    if (feMobEl) feMobEl.value = '';
 
     // Reset Right Card & Hide Bottom Services Card
     const grid = document.getElementById('pocket-top-grid');
@@ -5398,7 +5389,7 @@ function resetEntireDesk() {
         applyStatusInputStyle(seStatus);
     }
 
-    document.getElementById('fe_name').focus();
+    document.getElementById('fe_mobile')?.focus();
 }
 
 function showAlert(title, desc) {
