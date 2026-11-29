@@ -2766,10 +2766,11 @@ function executeQuickGo(e, confirmCreate = false) {
 
     const mobileInput = document.getElementById('fe_mobile');
     const nameInput = document.getElementById('fe_name');
+    const modalNameInput = document.getElementById('confirm-modal-name-input');
     const btnGo = document.getElementById('btn-go');
 
     const mobile = mobileInput.value.trim().replace(/[^0-9]/g, '');
-    const name = nameInput ? nameInput.value.trim() : '';
+    const name = (confirmCreate && modalNameInput ? modalNameInput.value.trim() : '') || (nameInput ? nameInput.value.trim() : '');
 
     if (mobile.length !== 10) {
         alert('Please enter a valid 10-digit mobile number');
@@ -2857,7 +2858,7 @@ function showNewCustomerModal(mobile, name) {
     const createBtn = document.getElementById('btn-confirm-create-customer');
 
     if (mobileText) mobileText.textContent = mobile;
-    if (nameInput) nameInput.value = name || document.getElementById('fe_name').value.trim() || '';
+    if (nameInput) nameInput.value = name || document.getElementById('fe_name')?.value?.trim() || '';
     if (createBtn) {
         createBtn.disabled = false;
         createBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i> हो, प्रोफाईल बनवा (Create Profile)';
@@ -3000,8 +3001,9 @@ function populateCustomerUI(cust, isNew) {
     updateBlacklistUI(cust);
 
     // Sync back left name if blank
-    if (!document.getElementById('fe_name').value) {
-        document.getElementById('fe_name').value = cust.name;
+    const feNameEl = document.getElementById('fe_name');
+    if (feNameEl && !feNameEl.value) {
+        feNameEl.value = cust.name;
     }
 
     // Ensure customer fields always start in locked view mode
@@ -3376,7 +3378,8 @@ function autoSaveCustomerField(fieldName, fieldValue) {
                     ind.style.display = 'inline';
                     setTimeout(() => ind.style.display = 'none', 1500);
                 }
-                document.getElementById('fe_name').value = fieldValue;
+                const feNameEl = document.getElementById('fe_name');
+                if (feNameEl) feNameEl.value = fieldValue;
                 if (currentLoadedCustomer) currentLoadedCustomer.name = fieldValue;
                 const headNameEl = document.getElementById('fm-head-name');
                 if (headNameEl) headNameEl.textContent = fieldValue;
