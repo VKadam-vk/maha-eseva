@@ -24,12 +24,12 @@ class FollowUpController extends Controller
         $tomorrow = now()->addDay()->toDateString();
 
         // 1. Determine active date / filter mode:
-        // By DEFAULT, if no date and no mode is passed, automatically filter by TODAY's date!
+        // By DEFAULT, if no date and no mode is passed, automatically show OVERDUE reminders first!
         $mode = $request->get('mode'); // 'overdue', 'tomorrow', 'all', or null
         $selectedDate = $request->get('date');
 
         if (!$selectedDate && !$mode) {
-            $selectedDate = $today; // Automatically today!
+            $mode = 'overdue';
         }
 
         // 2. Query Applications with follow_up_date

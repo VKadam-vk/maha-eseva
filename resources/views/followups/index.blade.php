@@ -791,8 +791,16 @@
         </div>
 
         <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
-            <!-- Quick Date Pills (Today, Tomorrow, Overdue, All) -->
+            <!-- Quick Date Pills (Overdue, Today, Tomorrow, All) -->
             <div class="date-pills-group">
+                <!-- Overdue Pill (First) -->
+                <a href="{{ route('followups.index', ['mode' => 'overdue']) }}"
+                   class="date-pill-btn {{ $mode === 'overdue' ? 'active' : '' }}"
+                   title="Overdue Reminders (Pending from past dates)">
+                    <i class="fa-solid fa-triangle-exclamation" style="color: {{ $mode === 'overdue' ? '#fff' : '#e11d48' }};"></i> Overdue
+                    <span class="date-pill-badge" style="background: {{ $mode === 'overdue' ? 'rgba(255,255,255,0.3)' : '#fee2e2' }}; color: {{ $mode === 'overdue' ? '#fff' : '#b91c1c' }};">{{ $overdueCount }}</span>
+                </a>
+
                 <!-- Today Pill -->
                 <a href="{{ route('followups.index', ['date' => $today]) }}"
                    class="date-pill-btn {{ (!$mode && $selectedDate === $today) ? 'active' : '' }}"
@@ -807,14 +815,6 @@
                    title="Tomorrow's Reminders">
                     <i class="fa-regular fa-calendar-plus"></i> Tomorrow
                     <span class="date-pill-badge">{{ $tomorrowCount }}</span>
-                </a>
-
-                <!-- Overdue Pill -->
-                <a href="{{ route('followups.index', ['mode' => 'overdue']) }}"
-                   class="date-pill-btn {{ $mode === 'overdue' ? 'active' : '' }}"
-                   title="Overdue Reminders (Pending from past dates)">
-                    <i class="fa-solid fa-triangle-exclamation" style="color: {{ $mode === 'overdue' ? '#fff' : '#e11d48' }};"></i> Overdue
-                    <span class="date-pill-badge" style="background: {{ $mode === 'overdue' ? 'rgba(255,255,255,0.3)' : '#fee2e2' }}; color: {{ $mode === 'overdue' ? '#fff' : '#b91c1c' }};">{{ $overdueCount }}</span>
                 </a>
 
                 <!-- All Pill -->
