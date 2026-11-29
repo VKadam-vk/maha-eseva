@@ -104,7 +104,7 @@ class DatabaseSeeder extends Seeder
 
         // Branch Admin permissions
         $branchAdminPerms = array_filter($permissionModels, function ($p) {
-            return !in_array($p->slug, ['branches.create', 'subscription.manage', 'services.delete', 'customers.delete']);
+            return !in_array($p->slug, ['branches.create', 'subscription.manage', 'customers.delete']);
         });
         $branchAdminRole->permissions()->sync(array_map(fn($p) => $p->id, $branchAdminPerms));
 

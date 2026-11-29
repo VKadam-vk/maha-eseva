@@ -273,8 +273,8 @@ class ServiceController extends Controller
             abort(403, 'Unauthorized: Only admins can delete services.');
         }
         if (!$user->isSuperAdmin() && !$user->isBusinessOwner()) {
-            if ($user->branch_id && $service->branch_id && (int) $service->branch_id !== (int) $user->branch_id) {
-                abort(403, 'Unauthorized: Cannot delete services from another branch.');
+            if ($user->branch_id && (!$service->branch_id || (int) $service->branch_id !== (int) $user->branch_id)) {
+                abort(403, 'Unauthorized: Branch Admin can only delete services belonging to their own branch.');
             }
         }
 

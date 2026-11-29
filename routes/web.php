@@ -87,7 +87,7 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::get('/{service}', [ServiceController::class, 'show'])->name('show')->middleware('permission:services.view');
         Route::get('/{service}/edit', [ServiceController::class, 'edit'])->name('edit')->middleware('permission:services.edit');
         Route::put('/{service}', [ServiceController::class, 'update'])->name('update')->middleware('permission:services.edit');
-        Route::delete('/{service}', [ServiceController::class, 'destroy'])->name('destroy')->middleware('permission:services.delete');
+        Route::delete('/{service}', [ServiceController::class, 'destroy'])->name('destroy')->middleware('permission:services.delete,services.edit');
         Route::post('/{service}/custom-fields', [ServiceController::class, 'storeCustomField'])->name('custom_fields.store')->middleware('permission:services.edit');
         Route::delete('/custom-fields/{field}', [ServiceController::class, 'deleteCustomField'])->name('custom_fields.destroy')->middleware('permission:services.edit');
         Route::post('/{service}/toggle-status', [ServiceController::class, 'toggleStatus'])->name('toggle_status')->middleware('permission:services.edit');
