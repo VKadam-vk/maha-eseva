@@ -29,12 +29,12 @@ class ReportService
         $totalBranches = Branch::where('tenant_id', $tenantId)->count();
         $totalCustomers = Customer::where('tenant_id', $tenantId)->when($branchId, fn($q) => $q->where('branch_id', $branchId))->count();
         $totalApplications = Application::where('tenant_id', $tenantId)->when($branchId, fn($q) => $q->where('branch_id', $branchId))->count();
-        $totalRevenue = (float) Payment::where('tenant_id', $tenantId)->where('payment_status', 'SUCCESS')->when($branchId, fn($q) => $q->where('branch_id', $branchId))->sum('amount');
+        $totalRevenue = (float) Application::where('tenant_id', $tenantId)->when($branchId, fn($q) => $q->where('branch_id', $branchId))->sum('received_amount');
         
         $todayCustomers = Customer::where('tenant_id', $tenantId)->when($branchId, fn($q) => $q->where('branch_id', $branchId))->whereDate('created_at', $today)->count();
         $todayApplications = Application::where('tenant_id', $tenantId)->when($branchId, fn($q) => $q->where('branch_id', $branchId))->whereDate('created_at', $today)->count();
-        $todayRevenue = (float) Payment::where('tenant_id', $tenantId)->where('payment_status', 'SUCCESS')->when($branchId, fn($q) => $q->where('branch_id', $branchId))->whereDate('payment_date', $today)->sum('amount');
-        $monthRevenue = (float) Payment::where('tenant_id', $tenantId)->where('payment_status', 'SUCCESS')->when($branchId, fn($q) => $q->where('branch_id', $branchId))->where('payment_date', 'like', "{$thisMonth}%")->sum('amount');
+        $todayRevenue = (float) Application::where('tenant_id', $tenantId)->when($branchId, fn($q) => $q->where('branch_id', $branchId))->whereDate('application_date', $today)->sum('received_amount');
+        $monthRevenue = (float) Application::where('tenant_id', $tenantId)->when($branchId, fn($q) => $q->where('branch_id', $branchId))->where('application_date', 'like', "{$thisMonth}%")->sum('received_amount');
 
         $pendingApplications = Application::where('tenant_id', $tenantId)
             ->when($branchId, fn($q) => $q->where('branch_id', $branchId))
@@ -112,8 +112,8 @@ class ReportService
 
         $todayCustomers = Customer::where('tenant_id', $tenantId)->where('branch_id', $branchId)->whereDate('created_at', $today)->count();
         $todayApplications = Application::where('tenant_id', $tenantId)->where('branch_id', $branchId)->whereDate('created_at', $today)->count();
-        $todayCollection = (float) Payment::where('tenant_id', $tenantId)->where('branch_id', $branchId)->where('payment_status', 'SUCCESS')->whereDate('payment_date', $today)->sum('amount');
-        $totalCollection = (float) Payment::where('tenant_id', $tenantId)->where('branch_id', $branchId)->where('payment_status', 'SUCCESS')->sum('amount');
+        $todayCollection = (float) Application::where('tenant_id', $tenantId)->where('branch_id', $branchId)->whereDate('application_date', $today)->sum('received_amount');
+        $totalCollection = (float) Application::where('tenant_id', $tenantId)->where('branch_id', $branchId)->sum('received_amount');
         $totalBilled = (float) Application::where('tenant_id', $tenantId)->where('branch_id', $branchId)->sum('total_amount');
         $pendingAmount = (float) Application::where('tenant_id', $tenantId)->where('branch_id', $branchId)->sum('remaining_amount');
         $totalCustomers = Customer::where('tenant_id', $tenantId)->where('branch_id', $branchId)->count();
