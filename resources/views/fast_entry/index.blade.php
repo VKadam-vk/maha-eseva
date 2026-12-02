@@ -1421,6 +1421,19 @@
                 </button>
             </div>
 
+            <!-- 3b. APPLY (Portal Link Button) -->
+            <div style="min-width: 105px;">
+                <label style="display: block; font-size: 11px; font-weight: 800; color: #334155; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.4px; text-align: center;">
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="color: #0284c7; margin-right: 3px;"></i> Apply
+                </label>
+                <button type="button" id="cat-view-apply-btn" onclick="openCatalogServicePortal()" disabled
+                        title="Open Official Portal for Selected Service"
+                        style="width: 100%; height: 35px; padding: 0 12px; background: #f1f5f9; border: 1.5px solid #cbd5e1; border-radius: 6px; color: #94a3b8; font-size: 12px; font-weight: 700; cursor: not-allowed; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s ease;">
+                    <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 12.5px;"></i>
+                    <span>Apply</span>
+                </button>
+            </div>
+
             <!-- 4. RATE -->
             <div style="min-width: 120px;">
                 <label style="display: block; font-size: 11px; font-weight: 800; color: #334155; text-transform: uppercase; margin-bottom: 4px; letter-spacing: 0.4px; text-align: center;">
@@ -5931,6 +5944,7 @@ function onCatalogSubSelectChange(serviceId) {
 
 function renderCatalogParticularView(srv) {
     const docBtn = document.getElementById('cat-view-doc-btn');
+    const applyBtn = document.getElementById('cat-view-apply-btn');
     const rateBox = document.getElementById('cat-view-rate-box');
     const daysBox = document.getElementById('cat-view-days-box');
     const daysText = document.getElementById('cat-view-days-text');
@@ -5943,6 +5957,15 @@ function renderCatalogParticularView(srv) {
             docBtn.style.color = '#94a3b8';
             docBtn.style.cursor = 'not-allowed';
             docBtn.style.boxShadow = 'none';
+        }
+        if (applyBtn) {
+            applyBtn.disabled = true;
+            applyBtn.style.background = '#f1f5f9';
+            applyBtn.style.borderColor = '#cbd5e1';
+            applyBtn.style.color = '#94a3b8';
+            applyBtn.style.cursor = 'not-allowed';
+            applyBtn.style.boxShadow = 'none';
+            applyBtn.title = 'Open Official Portal for Selected Service';
         }
         if (rateBox) {
             rateBox.textContent = '₹ 0.00';
@@ -5971,6 +5994,27 @@ function renderCatalogParticularView(srv) {
         docBtn.style.boxShadow = '0 1px 3px rgba(37, 99, 235, 0.25)';
     }
 
+    const workUrl = srv.work_portal_link || srv.service_portal_link;
+    if (applyBtn) {
+        if (workUrl) {
+            applyBtn.disabled = false;
+            applyBtn.style.background = '#0284c7';
+            applyBtn.style.borderColor = '#0369a1';
+            applyBtn.style.color = '#ffffff';
+            applyBtn.style.cursor = 'pointer';
+            applyBtn.style.boxShadow = '0 1px 3px rgba(2, 132, 199, 0.3)';
+            applyBtn.title = 'Apply Now on Official Portal';
+        } else {
+            applyBtn.disabled = true;
+            applyBtn.style.background = '#f1f5f9';
+            applyBtn.style.borderColor = '#cbd5e1';
+            applyBtn.style.color = '#94a3b8';
+            applyBtn.style.cursor = 'not-allowed';
+            applyBtn.style.boxShadow = 'none';
+            applyBtn.title = 'No portal link configured for this service';
+        }
+    }
+
     if (rateBox) {
         rateBox.textContent = '₹ ' + price.toFixed(2);
         rateBox.style.background = '#f0fdf4';
@@ -5992,6 +6036,19 @@ function openCatalogServiceDocs() {
         return;
     }
     openDocsModalWithService(currentCatalogSelectedService);
+}
+
+function openCatalogServicePortal() {
+    if (!currentCatalogSelectedService) {
+        alert('Please choose a Sub Service first.');
+        return;
+    }
+    const workUrl = currentCatalogSelectedService.work_portal_link || currentCatalogSelectedService.service_portal_link;
+    if (!workUrl) {
+        alert('या सेवेसाठी पोर्टल लिंक (Portal URL) सेव्ह केलेली नाही.');
+        return;
+    }
+    window.open(workUrl, '_blank', 'noopener,noreferrer');
 }
 
 function applyCatalogServiceToDesk() {
