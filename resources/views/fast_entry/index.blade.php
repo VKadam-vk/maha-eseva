@@ -276,15 +276,23 @@
         border-color: transparent !important;
         background: transparent !important;
         box-shadow: none !important;
-        pointer-events: none !important;
-        cursor: default !important;
         color: #0f172a !important;
         padding-left: 0 !important;
         font-weight: 700 !important;
         opacity: 1 !important;
     }
 
+    #cust-loaded-state:not(.is-editing) .inline-edit-input {
+        pointer-events: auto !important;
+        user-select: text !important;
+        -webkit-user-select: text !important;
+        cursor: text !important;
+        outline: none !important;
+    }
+
     #cust-loaded-state:not(.is-editing) .inline-edit-select {
+        pointer-events: none !important;
+        cursor: default !important;
         -webkit-appearance: none;
         -moz-appearance: none;
         appearance: none;
@@ -1565,7 +1573,13 @@
                     <div class="details-summary-grid">
                         <!-- 1. NAME -->
                         <div class="summary-item" title="Customer Name">
-                            <span class="summary-label">Name</span>
+                            <span class="summary-label" style="display: flex; align-items: center; justify-content: space-between;">
+                                <span>Name</span>
+                                <button type="button" onclick="copyCustomerDetailField('cd-inline-name', this)" title="Copy Name"
+                                        style="background: none; border: none; color: #0284c7; cursor: pointer; padding: 0 3px; font-size: 11px;">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </span>
                             <input type="text" id="cd-inline-name" class="inline-edit-input" placeholder="Customer Name" readonly
                                    onkeydown="if(event.key==='Enter'){saveCustomerInlineDetails();}">
                             <span class="save-indicator" id="ind-name">✓ Saved</span>
@@ -1573,7 +1587,13 @@
 
                         <!-- 2. MOBILE -->
                         <div class="summary-item" title="Customer Mobile Number">
-                            <span class="summary-label">Mobile No</span>
+                            <span class="summary-label" style="display: flex; align-items: center; justify-content: space-between;">
+                                <span>Mobile No</span>
+                                <button type="button" onclick="copyCustomerDetailField('cd-inline-mobile', this)" title="Copy Mobile"
+                                        style="background: none; border: none; color: #0284c7; cursor: pointer; padding: 0 3px; font-size: 11px;">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </span>
                             <input type="tel" id="cd-inline-mobile" class="inline-edit-input font-mono" placeholder="Mobile Number" maxlength="15" readonly
                                    onkeydown="if(event.key==='Enter'){saveCustomerInlineDetails();}">
                             <span class="summary-val font-mono" id="cd-mobile" style="display: none;">-</span>
@@ -3133,6 +3153,33 @@ function lockCustomerFields() {
 
     const editBtns = document.getElementById('cd-editing-buttons');
     if (editBtns) editBtns.style.display = 'none';
+}
+
+function copyCustomerDetailField(inputId, btn) {
+    const inp = document.getElementById(inputId);
+    if (!inp || !inp.value) return;
+    const val = inp.value.trim();
+    if (!val) return;
+
+    const onCopied = () => {
+        if (btn) {
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check" style="color: #16a34a;"></i>';
+            setTimeout(() => { btn.innerHTML = orig; }, 1500);
+        }
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(val).then(onCopied).catch(() => {
+            inp.select();
+            document.execCommand('copy');
+            onCopied();
+        });
+    } else {
+        inp.select();
+        document.execCommand('copy');
+        onCopied();
+    }
 }
 
 function enableCustomerEditMode() {
