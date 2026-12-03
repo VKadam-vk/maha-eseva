@@ -1147,15 +1147,16 @@
                                    placeholder="₹ 0.00" readonly tabindex="-1" style="background: #f8fafc;">
                         </td>
 
-                        <!-- 6. Payment Mode (Cash, Online, plus Add Custom...) -->
+                        <!-- 6. Payment Mode (Pending, Cash, Online, plus Add Custom...) -->
                         <td style="padding: 4px 6px;">
                             <select id="se_payment_mode" class="excel-select font-bold payment-mode-select"
-                                    data-prev="Cash"
+                                    data-prev="Pending"
                                     onchange="onCustomerPaymentModeChange(this)"
                                     onkeydown="handleActiveRowKey(event)"
                                     style="width: 100%; height: 34px; font-size: 12px; font-weight: 700; color: #4338ca; border: 1.5px solid #cbd5e1; border-radius: 6px; padding: 2px 6px; cursor: pointer; background: #ffffff;"
-                                    title="Payment Mode: Cash, Online, or Add Custom...">
-                                <option value="Cash" selected>Cash</option>
+                                    title="Payment Mode: Pending, Cash, Online, or Add Custom...">
+                                <option value="Pending" selected>Pending</option>
+                                <option value="Cash">Cash</option>
                                 <option value="Online">Online</option>
                                 <option value="__NEW_PAYMENT_MODE__" style="color: #0284c7; font-weight: 800;">➕ नवीन जोडा (Add New)...</option>
                             </select>
@@ -1205,11 +1206,12 @@
                                     style="text-align: center;">
                                 <option value="IN_PROGRESS" selected>IN_PROGRESS</option>
                                 <option value="PENDING">PENDING</option>
-                                <option value="WAITING_FOR_DOCS">WAITING FOR DOCS</option>
+                                <option value="INQUIRY">INQUIRY</option>
+                                <option value="RETURN">RETURN</option>
+                                <option value="WAITING FOR DOCS">WAITING FOR DOCS</option>
                                 <option value="SUBMITTED">SUBMITTED</option>
                                 <option value="READY">READY</option>
                                 <option value="DELIVERED">DELIVERED</option>
-                                <option value="COMPLETED">COMPLETED</option>
                                 <option value="REJECTED">REJECTED</option>
                                 <option value="__NEW_CUSTOM__">➕ Custom Status...</option>
                                 <option value="__REORDER_STATUSES__">⇅ Reorder Sequence (क्रम बदला)...</option>
@@ -1969,7 +1971,7 @@ function getSavedStatusesForService(serviceName) {
 }
 
 function getSavedCustomerPaymentModes() {
-    let modes = ['Cash', 'Online'];
+    let modes = ['Pending', 'Cash', 'Online'];
     try {
         const stored = localStorage.getItem('maha_eseva_custom_payment_modes');
         if (stored) {
@@ -2006,9 +2008,9 @@ function registerCustomerPaymentMode(mode) {
     }
 }
 
-function getCustomerPaymentModeOptionsHtml(selectedVal = 'Cash') {
+function getCustomerPaymentModeOptionsHtml(selectedVal = 'Pending') {
     const list = getSavedCustomerPaymentModes();
-    const current = (selectedVal || 'Cash').trim();
+    const current = (selectedVal || 'Pending').trim();
 
     if (current && !list.some(m => m.toLowerCase() === current.toLowerCase())) {
         list.push(current);
@@ -2023,7 +2025,7 @@ function getCustomerPaymentModeOptionsHtml(selectedVal = 'Cash') {
     return html;
 }
 
-function renderActiveCustomerPaymentModeOptions(selectedVal = 'Cash') {
+function renderActiveCustomerPaymentModeOptions(selectedVal = 'Pending') {
     const selectEl = document.getElementById('se_payment_mode');
     if (!selectEl) return;
     selectEl.innerHTML = getCustomerPaymentModeOptionsHtml(selectedVal);
@@ -2180,14 +2182,15 @@ function renderStatusOptionsHtml(currentStatus, serviceName) {
     const orderedList = (typeof getGlobalStatusOrder === 'function') ? getGlobalStatusOrder() : [
         'IN_PROGRESS',
         'PENDING',
+        'INQUIRY',
+        'RETURN',
         'WAITING FOR DOCS',
         'SUBMITTED',
         'READY',
         'DELIVERED',
-        'COMPLETED',
         'REJECTED'
     ];
-    const allStatuses = Array.from(new Set([cleanCur, ...orderedList, ...serviceStatuses])).filter(Boolean);
+    const allStatuses = Array.from(new Set([...orderedList, ...serviceStatuses, cleanCur])).filter(Boolean);
 
     let html = '';
     allStatuses.forEach(st => {
@@ -2237,6 +2240,7 @@ function onCommittedStatusSelectChange(selectEl, appId) {
                 selectEl.insertBefore(opt, selectEl.options[selectEl.options.length - 1]);
             }
             selectEl.value = clean;
+            if (typeof addGlobalCustomStatus === 'function') addGlobalCustomStatus(clean);
         } else {
             selectEl.value = selectEl.dataset.prev || 'PENDING';
             applyStatusInputStyle(selectEl);
@@ -2268,6 +2272,7 @@ function onActiveStatusSelectChange(selectEl) {
                 selectEl.insertBefore(opt, selectEl.options[selectEl.options.length - 1]);
             }
             selectEl.value = clean;
+            if (typeof addGlobalCustomStatus === 'function') addGlobalCustomStatus(clean);
         } else {
             selectEl.value = selectEl.dataset.prev || 'IN_PROGRESS';
             applyStatusInputStyle(selectEl);
@@ -3028,8 +3033,8 @@ function resetActiveRowFields() {
     document.getElementById('se_received').value = '';
     document.getElementById('se_remaining').value = '';
     if (document.getElementById('se_payment_mode')) {
-        document.getElementById('se_payment_mode').value = 'Cash';
-        document.getElementById('se_payment_mode').dataset.prev = 'Cash';
+        document.getElementById('se_payment_mode').value = 'Pending';
+        document.getElementById('se_payment_mode').dataset.prev = 'Pending';
     }
     document.getElementById('se_work_details').value = '';
     document.getElementById('se_work_details').style.height = '30px';
@@ -3079,7 +3084,7 @@ function saveActiveServiceRow() {
         sub_service: srv ? srv.sub_service_name : '',
         rate: rate,
         received: document.getElementById('se_received').value || 0,
-        payment_mode: document.getElementById('se_payment_mode') ? document.getElementById('se_payment_mode').value.trim() : 'Cash',
+        payment_mode: document.getElementById('se_payment_mode') ? document.getElementById('se_payment_mode').value.trim() : 'Pending',
         work_details: document.getElementById('se_work_details').value.trim() || null,
         payment_remarks: document.getElementById('se_payment_remarks').value.trim() || null,
         follow_up_date: document.getElementById('se_followup').value || null,

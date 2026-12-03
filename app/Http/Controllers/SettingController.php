@@ -257,4 +257,38 @@ class SettingController extends Controller
 
         return response()->json($res);
     }
+
+    /**
+     * Save global work status order & custom statuses in tenant settings_json.
+     */
+    public function saveStatusOrder(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $validated = $request->validate([
+            'status_order' => ['required', 'array', 'min:1'],
+            'status_order.*' => ['required', 'string', 'max:100'],
+        ]);
+
+        $user = Auth::user();
+        $tenant = $user->tenant;
+        if (!$tenant) {
+            return response()->json(['success' => false, 'message' => 'Tenant not found.'], 404);
+        }
+
+        $cleanOrder = [];
+        foreach ($validated['status_order'] as $st) {
+            $s = strtoupper(trim($st));
+            if ($s !== '' && $s !== 'COMPLETED' && !in_array($s, $cleanOrder, true)) {
+                $cleanOrder[] = $s;
+            }
+        }
+
+        $settings = $tenant->settings_json ?? [];
+        $settings['status_order'] = $cleanOrder;
+        $tenant->update(['settings_json' => $settings]);
+
+        return response()->json([
+            'success' => true,
+            'status_order' => $cleanOrder,
+        ]);
+    }
 }

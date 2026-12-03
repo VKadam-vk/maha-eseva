@@ -1094,14 +1094,15 @@
                             <td style="padding: 4px 6px; text-align: center;">
                                 <select id="payment_mode_{{ $app->id }}" class="excel-select font-bold payment-mode-select"
                                         data-app-id="{{ $app->id }}"
-                                        data-prev="{{ $app->payment_mode ?? 'Cash' }}"
+                                        data-prev="{{ $app->payment_mode ?: 'Pending' }}"
                                         style="font-size: 13px;"
                                         onchange="onGlobalPaymentModeChange(this, {{ $app->id }})"
                                         style="width: 100%; height: 32px; font-size: 12px; font-weight: 700; color: #4338ca; border-radius: 6px; padding: 2px 6px;"
-                                        title="Payment Mode (Cash, Online, or Add Custom...)">
-                                    <option value="Cash" {{ ($app->payment_mode ?? 'Cash') === 'Cash' ? 'selected' : '' }}>Cash</option>
-                                    <option value="Online" {{ ($app->payment_mode ?? 'Cash') === 'Online' ? 'selected' : '' }}>Online</option>
-                                    @if(!empty($app->payment_mode) && !in_array($app->payment_mode, ['Cash', 'Online']))
+                                        title="Payment Mode (Pending, Cash, Online, or Add Custom...)">
+                                    <option value="Pending" {{ ($app->payment_mode ?: 'Pending') === 'Pending' ? 'selected' : '' }}>Pending</option>
+                                    <option value="Cash" {{ ($app->payment_mode ?: 'Pending') === 'Cash' ? 'selected' : '' }}>Cash</option>
+                                    <option value="Online" {{ ($app->payment_mode ?: 'Pending') === 'Online' ? 'selected' : '' }}>Online</option>
+                                    @if(!empty($app->payment_mode) && !in_array($app->payment_mode, ['Pending', 'Cash', 'Online']))
                                         <option value="{{ $app->payment_mode }}" selected>{{ $app->payment_mode }}</option>
                                     @endif
                                     <option value="__NEW_PAYMENT_MODE__" style="color: #0284c7; font-weight: 800;">➕ नवीन जोडा (Add New)...</option>
@@ -1198,13 +1199,14 @@
                                         @php
                                             $curSt = strtoupper(trim($app->work_status ?? 'PENDING'));
                                             $knownStatuses = [
-                                                'PENDING' => 'PENDING',
                                                 'IN_PROGRESS' => 'IN_PROGRESS',
-                                                'WAITING_FOR_DOCS' => 'WAITING FOR DOCS',
+                                                'PENDING' => 'PENDING',
+                                                'INQUIRY' => 'INQUIRY',
+                                                'RETURN' => 'RETURN',
+                                                'WAITING FOR DOCS' => 'WAITING FOR DOCS',
                                                 'SUBMITTED' => 'SUBMITTED',
                                                 'READY' => 'READY',
                                                 'DELIVERED' => 'DELIVERED',
-                                                'COMPLETED' => 'COMPLETED',
                                                 'REJECTED' => 'REJECTED',
                                             ];
                                         @endphp
@@ -1217,6 +1219,7 @@
                                             </option>
                                         @endforeach
                                         <option value="__NEW_CUSTOM__">➕ Custom Status...</option>
+                                        <option value="__REORDER_STATUSES__">⇅ Reorder Sequence (क्रम बदला)...</option>
                                     </select>
                                     @if(Auth::user()->isSoftwareOwner() && $cust?->mobile)
                                         <button type="button" class="btn-cell-wa"
@@ -1603,6 +1606,12 @@
     // Handle single-click status change and custom status addition
     function onStatusSelectChange(selectEl, appId) {
         if (!selectEl) return;
+        if (selectEl.value === '__REORDER_STATUSES__') {
+            selectEl.value = selectEl.dataset.prev || 'PENDING';
+            applyStatusInputStyle(selectEl);
+            if (typeof openStatusReorderModal === 'function') openStatusReorderModal();
+            return;
+        }
         if (selectEl.value === '__NEW_CUSTOM__') {
             const custom = prompt('Enter custom status name:');
             if (custom && custom.trim()) {
@@ -1615,6 +1624,7 @@
                     selectEl.insertBefore(opt, selectEl.options[selectEl.options.length - 1]);
                 }
                 selectEl.value = clean;
+                if (typeof addGlobalCustomStatus === 'function') addGlobalCustomStatus(clean);
             } else {
                 selectEl.value = selectEl.dataset.prev || 'PENDING';
                 applyStatusInputStyle(selectEl);
@@ -2650,6 +2660,26 @@
             }
         });
     })();
+
+    function refreshAllStatusDropdowns() {
+        if (typeof getGlobalStatusOrder !== 'function') return;
+        const ordered = getGlobalStatusOrder();
+        document.querySelectorAll('.status-select').forEach(sel => {
+            const curVal = (sel.value || sel.dataset.prev || 'PENDING').trim().toUpperCase();
+            const list = Array.from(new Set([...ordered, curVal])).filter(Boolean);
+            let html = '';
+            list.forEach(st => {
+                html += `<option value="${st}" ${st === curVal ? 'selected' : ''}>${st}</option>`;
+            });
+            html += `<option value="__NEW_CUSTOM__">➕ Custom Status...</option>`;
+            html += `<option value="__REORDER_STATUSES__">⇅ Reorder Sequence (क्रम बदला)...</option>`;
+            sel.innerHTML = html;
+            sel.value = curVal;
+            if (typeof applyStatusInputStyle === 'function') applyStatusInputStyle(sel);
+        });
+    }
+    document.addEventListener('DOMContentLoaded', refreshAllStatusDropdowns);
 </script>
+@include('partials.status_reorder_modal')
 @endpush
 @endsection

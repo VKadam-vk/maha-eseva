@@ -93,27 +93,80 @@
 const SMART_STATUS_DEFAULT_LIST = [
     'IN_PROGRESS',
     'PENDING',
+    'INQUIRY',
+    'RETURN',
     'WAITING FOR DOCS',
     'SUBMITTED',
     'READY',
     'DELIVERED',
-    'COMPLETED',
     'REJECTED'
 ];
 
+window.DB_STATUS_ORDER = @json(Auth::user()?->tenant?->settings_json['status_order'] ?? null);
+
 function getGlobalStatusOrder() {
-    try {
-        const raw = localStorage.getItem('smart_crm_status_order');
-        if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-                const set = new Set(parsed);
-                SMART_STATUS_DEFAULT_LIST.forEach(st => set.add(st));
-                return Array.from(set);
+    let source = null;
+    if (Array.isArray(window.DB_STATUS_ORDER) && window.DB_STATUS_ORDER.length > 0) {
+        source = window.DB_STATUS_ORDER;
+    } else {
+        try {
+            const raw = localStorage.getItem('smart_crm_status_order');
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    source = parsed;
+                }
             }
-        }
-    } catch (e) {}
+        } catch (e) {}
+    }
+
+    if (source) {
+        const set = new Set();
+        source.forEach(st => {
+            const clean = String(st || '').trim().toUpperCase();
+            if (clean && clean !== 'COMPLETED') set.add(clean);
+        });
+        SMART_STATUS_DEFAULT_LIST.forEach(st => set.add(st));
+        return Array.from(set);
+    }
     return [...SMART_STATUS_DEFAULT_LIST];
+}
+
+function persistGlobalStatusOrder(newOrder) {
+    const cleanOrder = [];
+    (newOrder || []).forEach(st => {
+        const s = String(st || '').trim().toUpperCase();
+        if (s && s !== 'COMPLETED' && !cleanOrder.includes(s)) {
+            cleanOrder.push(s);
+        }
+    });
+    window.DB_STATUS_ORDER = cleanOrder;
+    try {
+        localStorage.setItem('smart_crm_status_order', JSON.stringify(cleanOrder));
+    } catch (e) {}
+
+    fetch('{{ route("status_order.save") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json'
+        },
+        body: JSON.stringify({ status_order: cleanOrder })
+    }).catch(() => {});
+}
+
+function addGlobalCustomStatus(customStatus) {
+    const clean = String(customStatus || '').trim().toUpperCase();
+    if (!clean || clean === 'COMPLETED') return;
+    const currentOrder = getGlobalStatusOrder();
+    if (!currentOrder.includes(clean)) {
+        currentOrder.push(clean);
+        persistGlobalStatusOrder(currentOrder);
+    }
+    if (typeof refreshAllStatusDropdowns === 'function') {
+        refreshAllStatusDropdowns();
+    }
 }
 
 function openStatusReorderModal() {
@@ -217,7 +270,7 @@ function moveStatusDOMItem(btn, direction) {
 
 function resetStatusOrderToDefault() {
     if (!confirm('मूळ डीफॉल्ट क्रम पुन्हा सेट करायचा आहे का?')) return;
-    localStorage.removeItem('smart_crm_status_order');
+    persistGlobalStatusOrder([...SMART_STATUS_DEFAULT_LIST]);
     openStatusReorderModal();
     if (typeof refreshAllStatusDropdowns === 'function') {
         refreshAllStatusDropdowns();
@@ -232,13 +285,13 @@ function saveStatusOrderFromModal() {
     const newOrder = [];
     items.forEach(el => {
         const st = el.getAttribute('data-status');
-        if (st && !newOrder.includes(st)) {
+        if (st && st !== 'COMPLETED' && !newOrder.includes(st)) {
             newOrder.push(st);
         }
     });
 
     if (newOrder.length > 0) {
-        localStorage.setItem('smart_crm_status_order', JSON.stringify(newOrder));
+        persistGlobalStatusOrder(newOrder);
     }
 
     if (typeof refreshAllStatusDropdowns === 'function') {

@@ -190,7 +190,7 @@ class Application extends Model
 
     public static function getAvailablePaymentModes(?int $tenantId = null): array
     {
-        $defaults = ['Cash', 'Online', 'UPI', 'Google Pay', 'PhonePe', 'Cheque', 'Bank Transfer'];
+        $defaults = ['Pending', 'Cash', 'Online', 'UPI', 'Google Pay', 'PhonePe', 'Cheque', 'Bank Transfer'];
         if (!$tenantId) {
             return $defaults;
         }

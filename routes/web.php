@@ -216,6 +216,9 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     // Fast Cash Adjustments (Receive / Spend)
     Route::post('/cash-adjustments', [CashAdjustmentController::class, 'store'])->name('cash_adjustments.store');
 
+    // Global Status Sequence & Custom Statuses Persistence
+    Route::post('/status-order', [SettingController::class, 'saveStatusOrder'])->name('status_order.save');
+
     // Organization & Branch Settings
     Route::prefix('settings')->name('settings.')->group(function () {
         Route::get('/', [SettingController::class, 'index'])->name('index')->middleware('permission:settings.manage');
