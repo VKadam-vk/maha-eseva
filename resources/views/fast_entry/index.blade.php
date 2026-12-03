@@ -2147,8 +2147,8 @@
                 <label for="confirm-modal-name-input" style="display: block; font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 6px;">
                     ग्राहकाचे पूर्ण नाव (Customer Full Name)
                 </label>
-                <input type="text" id="confirm-modal-name-input" class="form-control"
-                       placeholder="उदा. VINOD KADAM"
+                <input type="text" id="confirm-modal-name-input" name="new_cust_name_temp" class="form-control"
+                       placeholder="उदा. VINOD KADAM" autocomplete="off"
                        style="height: 44px; font-size: 14px; font-weight: 700; text-transform: uppercase; border: 2px solid #cbd5e1; border-radius: 8px;"
                        onkeydown="if(event.key === 'Enter'){ event.preventDefault(); confirmAndCreateCustomer(); }">
                 <small style="color: #64748b; font-size: 11.5px; margin-top: 4px; display: block;">
@@ -2161,9 +2161,10 @@
                 <label for="confirm-modal-alt-mobile-input" style="display: block; font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 6px;">
                     पर्यायी मोबाईल क्रमांक (Alternate Mobile - ऐच्छिक)
                 </label>
-                <input type="tel" id="confirm-modal-alt-mobile-input" class="form-control font-mono"
-                       placeholder="उदा. 9822012345" maxlength="20"
-                       style="height: 42px; font-size: 14px; font-weight: 600; border: 1.5px solid #cbd5e1; border-radius: 8px;"
+                <input type="tel" id="confirm-modal-alt-mobile-input" name="new_cust_alt_mob_temp" class="form-control font-mono"
+                       placeholder="उदा. 9822012345" maxlength="20" autocomplete="new-password" readonly
+                       onfocus="this.removeAttribute('readonly');"
+                       style="height: 42px; font-size: 14px; font-weight: 600; border: 1.5px solid #cbd5e1; border-radius: 8px; background: #ffffff;"
                        onkeydown="if(event.key === 'Enter'){ event.preventDefault(); confirmAndCreateCustomer(); }">
             </div>
 
@@ -2888,10 +2889,15 @@ function showNewCustomerModal(mobile, name) {
     const modal = document.getElementById('new-customer-confirm-modal');
     const mobileText = document.getElementById('confirm-modal-mobile-text');
     const nameInput = document.getElementById('confirm-modal-name-input');
+    const altMobInput = document.getElementById('confirm-modal-alt-mobile-input');
     const createBtn = document.getElementById('btn-confirm-create-customer');
 
     if (mobileText) mobileText.textContent = mobile;
     if (nameInput) nameInput.value = name || document.getElementById('fe_name')?.value?.trim() || '';
+    if (altMobInput) {
+        altMobInput.value = '';
+        altMobInput.setAttribute('readonly', 'readonly');
+    }
     if (createBtn) {
         createBtn.disabled = false;
         createBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i> हो, प्रोफाईल बनवा (Create Profile)';
@@ -2913,6 +2919,11 @@ function showNewCustomerModal(mobile, name) {
 }
 
 function confirmAndCreateCustomer() {
+    const nameInput = document.getElementById('confirm-modal-name-input');
+    if (nameInput) nameInput.value = '';
+    const altMobInput = document.getElementById('confirm-modal-alt-mobile-input');
+    if (altMobInput) altMobInput.value = '';
+
     const btn = document.getElementById('btn-confirm-create-customer');
     const nameInput = document.getElementById('confirm-modal-name-input');
     const custName = (nameInput ? nameInput.value.trim() : '');
@@ -2939,6 +2950,11 @@ function closeNewCustomerModal() {
         modal.style.setProperty('opacity', '0', 'important');
         modal.style.setProperty('visibility', 'hidden', 'important');
     }
+
+    const nameInput = document.getElementById('confirm-modal-name-input');
+    if (nameInput) nameInput.value = '';
+    const altMobInput = document.getElementById('confirm-modal-alt-mobile-input');
+    if (altMobInput) altMobInput.value = '';
 
     const btn = document.getElementById('btn-confirm-create-customer');
     if (btn) {
