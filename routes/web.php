@@ -76,7 +76,7 @@ Route::middleware(['auth', 'tenant'])->group(function () {
         Route::get('/{customer}', [CustomerController::class, 'show'])->name('show')->middleware('permission:customers.view');
         Route::get('/{customer}/edit', [CustomerController::class, 'edit'])->name('edit')->middleware('permission:customers.edit');
         Route::put('/{customer}', [CustomerController::class, 'update'])->name('update')->middleware('permission:customers.edit');
-        Route::delete('/{customer}', [CustomerController::class, 'destroy'])->name('destroy')->middleware('permission:customers.delete');
+        Route::delete('/{customer}', [CustomerController::class, 'destroy'])->name('destroy')->middleware('permission:customers.delete,customers.edit');
     });
 
     // Services Master & Dynamic Custom Fields
