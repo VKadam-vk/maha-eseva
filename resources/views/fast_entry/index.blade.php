@@ -2919,11 +2919,6 @@ function showNewCustomerModal(mobile, name) {
 }
 
 function confirmAndCreateCustomer() {
-    const nameInput = document.getElementById('confirm-modal-name-input');
-    if (nameInput) nameInput.value = '';
-    const altMobInput = document.getElementById('confirm-modal-alt-mobile-input');
-    if (altMobInput) altMobInput.value = '';
-
     const btn = document.getElementById('btn-confirm-create-customer');
     const nameInput = document.getElementById('confirm-modal-name-input');
     const custName = (nameInput ? nameInput.value.trim() : '');
