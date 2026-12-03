@@ -105,7 +105,7 @@ class Customer extends Model
 
     public function getTotalPaidAttribute(): float
     {
-        return (float) $this->payments()->where('payment_status', 'SUCCESS')->sum('amount');
+        return (float) $this->applications()->sum('received_amount');
     }
 
     public function getTotalOutstandingAttribute(): float
