@@ -134,6 +134,7 @@ class ReportService
             ->get();
 
         $recentApplications = Application::where('tenant_id', $tenantId)->where('branch_id', $branchId)
+            ->whereHas('customer')
             ->with(['customer', 'service', 'assignedEmployee.user'])
             ->latest()
             ->limit(5)

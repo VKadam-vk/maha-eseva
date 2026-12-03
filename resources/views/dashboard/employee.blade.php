@@ -79,9 +79,9 @@
                                 {{ $app->application_number }}
                             </span>
                         </td>
-                        <td><strong>{{ $app->customer->name }}</strong></td>
-                        <td>{{ $app->customer->mobile }}</td>
-                        <td>{{ $app->service->main_service_name }}</td>
+                        <td><strong>{{ $app->customer?->name ?? 'Deleted Customer' }}</strong></td>
+                        <td>{{ $app->customer?->mobile ?? '-' }}</td>
+                        <td>{{ $app->service?->main_service_name ?? 'Service' }}</td>
                         <td>
                             @if($app->due_date && $app->due_date->isPast())
                                 <span style="color: #dc2626; font-weight: 700;"><i class="fa-solid fa-triangle-exclamation"></i> {{ $app->due_date->format('d M Y') }} (Overdue)</span>

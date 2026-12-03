@@ -153,10 +153,10 @@
                             </span>
                         </td>
                         <td>
-                            <strong>{{ $app->customer->name }}</strong>
-                            <div style="font-size: 12px; color: var(--text-muted);">{{ $app->customer->mobile }}</div>
+                            <strong>{{ $app->customer?->name ?? 'Deleted Customer' }}</strong>
+                            <div style="font-size: 12px; color: var(--text-muted);">{{ $app->customer?->mobile ?? '-' }}</div>
                         </td>
-                        <td>{{ $app->service->main_service_name }} ({{ $app->service->sub_service_name }})</td>
+                        <td>{{ $app->service?->main_service_name ?? 'Service' }} ({{ $app->service?->sub_service_name ?? '-' }})</td>
                         <td>{{ $app->assignedEmployee?->user?->name ?? 'Unassigned' }}</td>
                         <td><span class="badge badge-process">{{ $app->work_status }}</span></td>
                         <td><span class="badge badge-paid">{{ $app->payment_status }}</span></td>
