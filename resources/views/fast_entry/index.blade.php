@@ -199,9 +199,9 @@
         gap: 10px;
     }
 
-    @media (min-width: 1200px) {
+    @media (min-width: 1100px) {
         .details-summary-grid {
-            grid-template-columns: repeat(6, 1fr);
+            grid-template-columns: repeat(4, 1fr);
         }
         .summary-item-span-2 {
             grid-column: span 2;
@@ -221,12 +221,13 @@
         background: #f8fafc;
         border: 1.5px solid #e2e8f0;
         border-radius: 9px;
-        padding: 9px 13px;
+        padding: 8px 11px;
         display: flex;
         flex-direction: column;
         gap: 3px;
         transition: all 0.2s ease;
         position: relative;
+        min-width: 0;
     }
 
     .summary-item:hover {
