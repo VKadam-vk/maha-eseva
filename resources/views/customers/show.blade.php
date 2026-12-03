@@ -1387,7 +1387,7 @@
                 </label>
                 <input type="text" id="fm_name" required class="form-control"
                        placeholder="उदा. राहुल राजेश पाटील"
-                       style="height: 40px; font-size: 13.5px; font-weight: 700; text-transform: uppercase; border: 1.5px solid #cbd5e1; border-radius: 8px;">
+                       style="height: 40px; font-size: 13.5px; font-weight: 700; border: 1.5px solid #cbd5e1; border-radius: 8px;">
             </div>
 
             <!-- Relation & Gender Grid -->

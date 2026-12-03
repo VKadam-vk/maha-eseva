@@ -2148,8 +2148,8 @@
                     ग्राहकाचे पूर्ण नाव (Customer Full Name)
                 </label>
                 <input type="text" id="confirm-modal-name-input" name="new_cust_name_temp" class="form-control"
-                       placeholder="उदा. VINOD KADAM" autocomplete="off"
-                       style="height: 44px; font-size: 14px; font-weight: 700; text-transform: uppercase; border: 2px solid #cbd5e1; border-radius: 8px;"
+                       placeholder="उदा. Vinod Kadam / VINOD KADAM" autocomplete="off"
+                       style="height: 44px; font-size: 14px; font-weight: 700; border: 2px solid #cbd5e1; border-radius: 8px;"
                        onkeydown="if(event.key === 'Enter'){ event.preventDefault(); confirmAndCreateCustomer(); }">
                 <small style="color: #64748b; font-size: 11.5px; margin-top: 4px; display: block;">
                     नाव तपासून किंवा बदलून 'हो, प्रोफाईल बनवा' वर क्लिक करा.
@@ -2220,7 +2220,7 @@
                 </label>
                 <input type="text" id="fm_name" required class="form-control"
                        placeholder="उदा. राहुल राजेश पाटील"
-                       style="height: 40px; font-size: 13.5px; font-weight: 700; text-transform: uppercase; border: 1.5px solid #cbd5e1; border-radius: 8px;">
+                       style="height: 40px; font-size: 13.5px; font-weight: 700; border: 1.5px solid #cbd5e1; border-radius: 8px;">
             </div>
 
             <!-- Relation & Gender Grid -->
