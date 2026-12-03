@@ -2975,7 +2975,7 @@ function onSubServiceChange(serviceId) {
 
     const price = parseFloat(srv.price) || 0;
     document.getElementById('se_rate').value = price;
-    document.getElementById('se_received').value = price;
+    document.getElementById('se_received').value = 0;
     calculateRemaining();
 
     const days = parseInt(srv.expected_processing_days) || 7;
