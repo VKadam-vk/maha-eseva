@@ -55,8 +55,11 @@
                         <td><span class="badge badge-ready">{{ $emp->branch->name }}</span></td>
                         <td>
                             @if($emp->services->count() > 0)
-                                <span class="badge badge-process" title="{{ $emp->services->pluck('main_service_name')->join(', ') }}">
-                                    <i class="fa-solid fa-list-check"></i> {{ $emp->services->count() }} Services
+                                @php
+                                    $uniqueServiceNames = $emp->services->pluck('main_service_name')->filter()->unique()->sort()->values();
+                                @endphp
+                                <span class="badge badge-process" title="{{ $uniqueServiceNames->join(', ') }}">
+                                    <i class="fa-solid fa-list-check"></i> {{ $uniqueServiceNames->count() }} Services
                                 </span>
                             @else
                                 <span class="badge badge-ready">
