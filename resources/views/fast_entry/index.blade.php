@@ -199,15 +199,21 @@
         gap: 10px;
     }
 
-    @media (min-width: 1400px) {
+    @media (min-width: 1200px) {
         .details-summary-grid {
-            grid-template-columns: repeat(5, 1fr);
+            grid-template-columns: repeat(6, 1fr);
+        }
+        .summary-item-span-2 {
+            grid-column: span 2;
         }
     }
 
     @media (max-width: 768px) {
         .details-summary-grid {
             grid-template-columns: 1fr;
+        }
+        .summary-item-span-2 {
+            grid-column: span 1;
         }
     }
 
@@ -1561,7 +1567,7 @@
 
                     <div class="details-summary-grid">
                         <!-- 1. NAME -->
-                        <div class="summary-item" title="Customer Name">
+                        <div class="summary-item summary-item-span-2" title="Customer Name">
                             <span class="summary-label" style="display: flex; align-items: center; justify-content: space-between;">
                                 <span>Name</span>
                                 <button type="button" onclick="copyCustomerDetailField('cd-inline-name', this)" title="Copy Name"
@@ -1642,7 +1648,7 @@
                         </div>
 
                         <!-- 8. OCCUPATION (Click to choose or Add New) -->
-                        <div class="summary-item" title="Occupation">
+                        <div class="summary-item summary-item-span-2" title="Occupation">
                             <span class="summary-label">
                                 <span>Occupation</span>
                                 <span class="save-indicator" id="ind-occ" style="display: none;">✓ Saved</span>
