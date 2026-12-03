@@ -325,7 +325,7 @@ class FastEntryController extends Controller
     {
         $validated = $request->validate([
             'application_id' => ['required', 'exists:applications,id'],
-            'rate' => ['required', 'numeric', 'min:0'],
+            'rate' => ['nullable', 'numeric', 'min:0'],
             'received' => ['nullable', 'numeric', 'min:0'],
             'payment_mode' => ['nullable', 'string', 'max:50'],
             'work_status' => ['nullable', 'string'],
@@ -347,9 +347,16 @@ class FastEntryController extends Controller
             ], 403);
         }
 
-        $rate = (float) $validated['rate'];
-        $received = isset($validated['received']) ? (float) $validated['received'] : 0.00;
-        $remaining = max(0, $rate - $received);
+        $canModifyPayments = $user->isAdmin() || $user->hasPermission('payments.view');
+        if ($canModifyPayments) {
+            $rate = array_key_exists('rate', $validated) && $validated['rate'] !== null ? (float) $validated['rate'] : (float) $application->total_amount;
+            $received = array_key_exists('received', $validated) && $validated['received'] !== null ? (float) $validated['received'] : (float) $application->received_amount;
+            $remaining = max(0, $rate - $received);
+        } else {
+            $rate = (float) $application->total_amount;
+            $received = (float) $application->received_amount;
+            $remaining = (float) $application->remaining_amount;
+        }
 
         $workStatus = array_key_exists('work_status', $validated) ? trim($validated['work_status'] ?? '') : ($application->work_status ?: Application::STATUS_NEW);
         if ($workStatus === 'DONE') {

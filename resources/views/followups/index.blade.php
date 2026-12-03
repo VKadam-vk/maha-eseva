@@ -847,6 +847,10 @@
             </div>
         </div>
 
+        @php
+            $canViewPayments = Auth::user()->isAdmin() || Auth::user()->hasPermission('payments.view');
+        @endphp
+        @if($canViewPayments)
         <div class="metric-card">
             <div class="metric-icon" style="background: #f1f5f9; color: #475569;">
                 <i class="fa-solid fa-indian-rupee-sign"></i>
@@ -878,6 +882,7 @@
                 </span>
             </div>
         </div>
+        @endif
     </div>
 
     <!-- Fast Entry Spreadsheet Table for Follow-ups -->
@@ -951,10 +956,12 @@
                             </div>
                         </th>
                         <th style="text-align: center; min-width: 75px; width: 80px;">Days</th>
+                        @if($canViewPayments)
                         <th style="text-align: right; min-width: 125px; width: 130px;">Rate (₹)</th>
                         <th style="text-align: right; min-width: 115px; width: 120px;">Received</th>
                         <th style="text-align: right; min-width: 120px; width: 125px;">Remaining</th>
                         <th style="text-align: center; min-width: 125px; width: 130px; color: #c084fc;">Payment Mode</th>
+                        @endif
                         <th style="min-width: 160px;">Work Details</th>
                         <th style="min-width: 150px; width: 160px; color: #10b981;">Pending Remark</th>
                         <th style="min-width: 135px; width: 140px;">
@@ -1105,6 +1112,7 @@
                                 </span>
                             </td>
 
+                            @if($canViewPayments)
                             <!-- 4. Rate (₹) -->
                             <td>
                                 <div style="display: flex; align-items: center; gap: 4px;">
@@ -1157,6 +1165,7 @@
                                     <option value="__NEW_PAYMENT_MODE__" style="color: #0284c7; font-weight: 800;">➕ नवीन जोडा (Add New)...</option>
                                 </select>
                             </td>
+                            @endif
 
                             <!-- 7. Work Details (Minimized Normal by default) -->
                             <td style="padding: 4px 6px;">
@@ -1814,9 +1823,12 @@
         const row = document.getElementById(`row-app-${appId}`);
         if (!row) return;
 
-        const rate = parseFloat(document.getElementById(`rate_${appId}`)?.value || 0);
-        const received = parseFloat(document.getElementById(`received_${appId}`)?.value || 0);
-        const paymentMode = document.getElementById(`payment_mode_${appId}`)?.value?.trim() || null;
+        const rateEl = document.getElementById(`rate_${appId}`);
+        const receivedEl = document.getElementById(`received_${appId}`);
+        const paymentModeEl = document.getElementById(`payment_mode_${appId}`);
+        const rate = rateEl ? parseFloat(rateEl.value || 0) : null;
+        const received = receivedEl ? parseFloat(receivedEl.value || 0) : null;
+        const paymentMode = paymentModeEl ? (paymentModeEl.value?.trim() || null) : null;
         const workDetails = document.getElementById(`work_details_${appId}`)?.value || null;
         const paymentRemarks = document.getElementById(`payment_remarks_${appId}`)?.value || null;
         const operatorId = document.getElementById(`operator_${appId}`)?.value || null;
@@ -1845,15 +1857,15 @@
             application_id: appId,
             service_id: serviceId || null,
             sub_service: subService || null,
-            rate: rate,
-            received: received,
-            payment_mode: paymentMode,
             work_details: workDetails,
             payment_remarks: paymentRemarks,
             assigned_employee_id: operatorId,
             follow_up_date: followUpDate,
             work_status: statusVal
         };
+        if (rate !== null) payload.rate = rate;
+        if (received !== null) payload.received = received;
+        if (paymentModeEl) payload.payment_mode = paymentMode;
 
         fetch('{{ route("fast_entry.update_service_row") }}', {
             method: 'POST',
