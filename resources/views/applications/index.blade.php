@@ -733,7 +733,7 @@
                     <option value="">All Services</option>
                     @foreach($services as $srv)
                         <option value="{{ $srv->id }}" {{ request('service_id') == $srv->id ? 'selected' : '' }}>
-                            {{ $srv->main_service_name }}
+                            {{ $srv->main_service_name }}{{ $srv->sub_service_name ? ' → ' . $srv->sub_service_name : '' }}
                         </option>
                     @endforeach
                 </select>
