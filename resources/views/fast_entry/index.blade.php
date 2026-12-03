@@ -4403,13 +4403,21 @@ function updateCommittedRowViewTexts(appId) {
     if (opEl) opEl.textContent = getEmployeeName(app.assigned_employee_id, app.operator) || 'Unassigned';
 
     const fuEl = document.getElementById(`crow_view_fu_${appId}`);
-    if (fuEl) fuEl.textContent = app.follow_up_date || '-';
+    if (fuEl) fuEl.textContent = formatDisplayDate(app.follow_up_date);
 
     const pmEl = document.getElementById(`crow_view_pm_${appId}`);
     if (pmEl) {
         pmEl.textContent = app.payment_mode || 'Cash';
         pmEl.setAttribute('style', getPaymentModeBadgeStyle(app.payment_mode || 'Cash'));
     }
+}
+
+function formatDisplayDate(dateStr) {
+    if (!dateStr || dateStr === '-') return '-';
+    const s = String(dateStr).trim();
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+    return s;
 }
 
 function createCommittedRowElement(app) {
@@ -4606,7 +4614,7 @@ function getCommittedRowInnerHtml(app) {
         </td>
         <td style="padding: 4px 6px;">
             <div class="crow-view-mode">
-                <span id="crow_view_fu_${app.id}" class="crow-view-text font-mono" style="font-size: 12px;">${escapeHtml(app.follow_up_date || '-')}</span>
+                <span id="crow_view_fu_${app.id}" class="crow-view-text font-mono" style="font-size: 12px;">${escapeHtml(formatDisplayDate(app.follow_up_date))}</span>
                 <button type="button" class="btn-cell-history" onclick="openFieldHistory(${app.id}, 'follow_up_date', event)" title="Follow-Up Date Change History">
                     <i class="fa-solid fa-clock-rotate-left"></i>
                 </button>
