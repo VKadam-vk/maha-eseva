@@ -1520,30 +1520,6 @@
                     <span>Customer Details</span>
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    <!-- Edit Actions: Toggles Edit and Save -->
-                    <div id="cd-edit-actions" style="display: flex; align-items: center; gap: 6px;">
-                        <!-- Normal View: Edit Button -->
-                        <button type="button" id="btn-customer-edit" onclick="enableCustomerEditMode()"
-                                style="background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1.5px solid #38bdf8; font-size: 11.5px; font-weight: 700; padding: 4px 11px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);"
-                                title="Click to edit customer details">
-                            <i class="fa-solid fa-pencil"></i> Edit
-                        </button>
-
-                        <!-- Active Edit: Save & Cancel Buttons -->
-                        <div id="cd-editing-buttons" style="display: none; align-items: center; gap: 6px;">
-                            <button type="button" id="btn-customer-save" onclick="saveCustomerInlineDetails()"
-                                    style="background: #16a34a; color: #ffffff; border: none; font-size: 11.5px; font-weight: 800; padding: 4px 13px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 6px rgba(22, 163, 74, 0.4);"
-                                    title="Save customer changes">
-                                <i class="fa-solid fa-check"></i> Save
-                            </button>
-                            <button type="button" id="btn-customer-cancel" onclick="cancelCustomerEditMode()"
-                                    style="background: #ffffff; color: #475569; border: 1px solid #cbd5e1; font-size: 11px; font-weight: 600; padding: 4px 9px; border-radius: 6px; cursor: pointer;"
-                                    title="Cancel changes">
-                                Cancel
-                            </button>
-                        </div>
-                    </div>
-
                     <span id="cd-status-badge" class="pocket-badge-neutral">
                         No Customer Selected
                     </span>
@@ -1715,6 +1691,30 @@
                                     <i class="fa-solid fa-trash-can"></i> <span>Delete Customer</span>
                                 </button>
                             @endif
+
+                            <!-- Edit Actions: Toggles Edit and Save -->
+                            <div id="cd-edit-actions" style="display: flex; align-items: center; gap: 6px;">
+                                <!-- Normal View: Edit Button -->
+                                <button type="button" id="btn-customer-edit" onclick="enableCustomerEditMode()" class="btn btn-sm"
+                                        style="background: #e0f2fe; color: #0284c7; border: 1.5px solid #38bdf8; font-size: 11.5px; font-weight: 700; padding: 5px 14px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"
+                                        title="Click to edit customer details">
+                                    <i class="fa-solid fa-pencil"></i> Edit
+                                </button>
+
+                                <!-- Active Edit: Save & Cancel Buttons -->
+                                <div id="cd-editing-buttons" style="display: none; align-items: center; gap: 6px;">
+                                    <button type="button" id="btn-customer-save" onclick="saveCustomerInlineDetails()" class="btn btn-sm"
+                                            style="background: #16a34a; color: #ffffff; border: none; font-size: 11.5px; font-weight: 800; padding: 5px 14px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;"
+                                            title="Save customer changes">
+                                        <i class="fa-solid fa-check"></i> Save
+                                    </button>
+                                    <button type="button" id="btn-customer-cancel" onclick="cancelCustomerEditMode()" class="btn btn-sm"
+                                            style="background: #ffffff; color: #475569; border: 1px solid #cbd5e1; font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-radius: 6px; cursor: pointer;"
+                                            title="Cancel changes">
+                                        Cancel
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                         <a id="cd-full-profile-link" href="#" class="btn btn-sm" style="color: #0284c7; font-weight: 700; font-size: 12px; text-decoration: none;">
                             Open Full CRM Profile <i class="fa-solid fa-arrow-right"></i>
