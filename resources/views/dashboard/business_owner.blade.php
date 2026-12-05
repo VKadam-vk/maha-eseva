@@ -9,6 +9,9 @@
         <p class="page-subtitle">Centralized multi-branch performance, collections and application tracking</p>
     </div>
     <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <button type="button" class="btn" onclick="openCashHistoryModal()" title="View Receive / Spend History" style="background: #f1f5f9; color: #1e293b; font-weight: 700; border: 1.5px solid #cbd5e1; padding: 7px 14px; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
+            <i class="fa-solid fa-clock-rotate-left"></i> History
+        </button>
         <button type="button" class="btn" onclick="openCashModal('RECEIVE')" style="background: #10b981; color: #ffffff; font-weight: 700; border: none; padding: 7px 16px; border-radius: 6px; display: inline-flex; align-items: center; gap: 7px; box-shadow: 0 2px 4px rgba(16,185,129,0.25); cursor: pointer;">
             <i class="fa-solid fa-circle-plus"></i> Receive RS
         </button>

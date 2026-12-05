@@ -213,8 +213,10 @@ Route::middleware(['auth', 'tenant'])->group(function () {
     Route::post('/customers/broadcast-preview', [CustomerController::class, 'previewBroadcast'])->name('customers.broadcast_preview');
     Route::post('/customers/broadcast-whatsapp', [CustomerController::class, 'broadcastWhatsApp'])->name('customers.broadcast_whatsapp');
 
-    // Fast Cash Adjustments (Receive / Spend)
+    // Fast Cash Adjustments (Receive / Spend + History)
+    Route::get('/cash-adjustments', [CashAdjustmentController::class, 'index'])->name('cash_adjustments.index');
     Route::post('/cash-adjustments', [CashAdjustmentController::class, 'store'])->name('cash_adjustments.store');
+    Route::delete('/cash-adjustments/{cashAdjustment}', [CashAdjustmentController::class, 'destroy'])->name('cash_adjustments.destroy');
 
     // Global Status Sequence & Custom Statuses Persistence
     Route::post('/status-order', [SettingController::class, 'saveStatusOrder'])->name('status_order.save');
