@@ -1649,7 +1649,7 @@
                         </div>
 
                         <!-- 8. OCCUPATION (Click to choose or Add New) -->
-                        <div class="summary-item summary-item-span-2" title="Occupation">
+                        <div class="summary-item" title="Occupation">
                             <span class="summary-label">
                                 <span>Occupation</span>
                                 <span class="save-indicator" id="ind-occ" style="display: none;">✓ Saved</span>
@@ -1663,6 +1663,21 @@
                         <div class="summary-item" title="Birth Date">
                             <span class="summary-label">Birth Date</span>
                             <input type="date" id="cd-inline-dob" class="inline-edit-input" style="font-size: 13px;" readonly disabled>
+                        </div>
+
+                        <!-- 10. EMAIL -->
+                        <div class="summary-item" title="Customer Email Address">
+                            <span class="summary-label" style="display: flex; align-items: center; justify-content: space-between;">
+                                <span>Email</span>
+                                <button type="button" onclick="copyCustomerDetailField('cd-inline-email', this)" title="Copy Email"
+                                        style="background: none; border: none; color: #0284c7; cursor: pointer; padding: 0 3px; font-size: 11px;">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </span>
+                            <input type="email" id="cd-inline-email" class="inline-edit-input" placeholder="Email Address" maxlength="255" readonly
+                                   style="font-size: 12.5px;"
+                                   onkeydown="if(event.key==='Enter'){saveCustomerInlineDetails();}">
+                            <span class="save-indicator" id="ind-email">✓ Saved</span>
                         </div>
                     </div>
 
@@ -3044,6 +3059,8 @@ function populateCustomerUI(cust, isNew) {
     document.getElementById('cd-inline-gender').value = cust.gender || 'MALE';
     renderOccupationOptions(cust.occupation || '');
     document.getElementById('cd-inline-dob').value = cust.birth_date || '';
+    const emailInp = document.getElementById('cd-inline-email');
+    if (emailInp) emailInp.value = cust.email || '';
     document.getElementById('cd-full-profile-link').href = cust.profile_url;
 
     // Render Family Members
@@ -3174,6 +3191,9 @@ function lockCustomerFields() {
         dobInp.disabled = true;
     }
 
+    const emailInp = document.getElementById('cd-inline-email');
+    if (emailInp) emailInp.readOnly = true;
+
     const genderSel = document.getElementById('cd-inline-gender');
     if (genderSel) genderSel.disabled = true;
 
@@ -3241,6 +3261,9 @@ function enableCustomerEditMode() {
         dobInp.disabled = false;
     }
 
+    const emailInp = document.getElementById('cd-inline-email');
+    if (emailInp) emailInp.readOnly = false;
+
     const genderSel = document.getElementById('cd-inline-gender');
     if (genderSel) genderSel.disabled = false;
 
@@ -3278,6 +3301,9 @@ function cancelCustomerEditMode() {
         const dobInp = document.getElementById('cd-inline-dob');
         if (dobInp) dobInp.value = currentLoadedCustomer.birth_date || '';
 
+        const emailInp = document.getElementById('cd-inline-email');
+        if (emailInp) emailInp.value = currentLoadedCustomer.email || '';
+
         renderOccupationOptions(currentLoadedCustomer.occupation || '');
         renderStarRating(currentLoadedCustomer.star_rating || 5);
     }
@@ -3294,6 +3320,7 @@ function saveCustomerInlineDetails() {
     const gender = document.getElementById('cd-inline-gender')?.value || 'MALE';
     const dob = document.getElementById('cd-inline-dob')?.value || '';
     const occ = document.getElementById('cd-inline-occ')?.value || '';
+    const email = (document.getElementById('cd-inline-email')?.value || '').trim();
 
     if (!name) {
         alert('Please enter customer full name.');
@@ -3323,7 +3350,7 @@ function saveCustomerInlineDetails() {
         gender: gender,
         birth_date: dob || null,
         occupation: occ,
-        email: currentLoadedCustomer.email || ''
+        email: email || null
     };
 
     fetch('{{ route("fast_entry.update_customer") }}', {
@@ -3350,6 +3377,7 @@ function saveCustomerInlineDetails() {
             currentLoadedCustomer.gender = gender;
             currentLoadedCustomer.birth_date = dob;
             currentLoadedCustomer.occupation = occ;
+            currentLoadedCustomer.email = email;
 
             // Sync left panel inputs
             const feName = document.getElementById('fe_name');
