@@ -161,9 +161,52 @@
     </div>
 </div>
 
+<style>
+    #leadsTopScrollbar,
+    #leadsTableScrollWrap {
+        scrollbar-width: auto;
+        scrollbar-color: #0284c7 #e2e8f0;
+    }
+    #leadsTopScrollbar::-webkit-scrollbar,
+    #leadsTableScrollWrap::-webkit-scrollbar {
+        height: 12px !important;
+    }
+    #leadsTopScrollbar::-webkit-scrollbar-track,
+    #leadsTableScrollWrap::-webkit-scrollbar-track {
+        background: #e2e8f0 !important;
+        border-radius: 6px;
+    }
+    #leadsTopScrollbar::-webkit-scrollbar-thumb,
+    #leadsTableScrollWrap::-webkit-scrollbar-thumb {
+        background: #0284c7 !important;
+        border-radius: 6px;
+        border: 2px solid #e2e8f0;
+    }
+    #leadsTopScrollbar::-webkit-scrollbar-thumb:hover,
+    #leadsTableScrollWrap::-webkit-scrollbar-thumb:hover {
+        background: #0369a1 !important;
+    }
+</style>
+
 <div class="erp-card">
-    <div class="table-responsive">
-        <table class="erp-table">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap;">
+        <div id="leadsTopScrollbar" style="flex: 1; min-width: 220px; overflow-x: auto; overflow-y: hidden; height: 16px;">
+            <div id="leadsTopScrollbarSpacer" style="height: 1px;"></div>
+        </div>
+        <div style="display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;">
+            <span style="font-size: 11px; font-weight: 700; color: #64748b;">Scroll:</span>
+            <button type="button" onclick="scrollLeadsTable(-320)"
+                    style="padding: 3px 9px; font-size: 11px; font-weight: 700; border: 1px solid #cbd5e1; border-radius: 5px; background: #ffffff; color: #334155; cursor: pointer;">
+                &lsaquo; Left
+            </button>
+            <button type="button" onclick="scrollLeadsTable(320)"
+                    style="padding: 3px 9px; font-size: 11px; font-weight: 700; border: 1px solid #cbd5e1; border-radius: 5px; background: #ffffff; color: #334155; cursor: pointer;">
+                Right &rsaquo;
+            </button>
+        </div>
+    </div>
+    <div class="table-responsive" id="leadsTableScrollWrap">
+        <table class="erp-table" id="leadsDataTable">
             <thead>
                 <tr>
                     <th>Lead Name</th>
@@ -1070,6 +1113,43 @@ function onEditLeadSubServiceChange(selectEl) {
         subText.value = '';
     }
 }
+
+function scrollLeadsTable(delta) {
+    const wrap = document.getElementById('leadsTableScrollWrap');
+    if (wrap) {
+        wrap.scrollBy({ left: delta, behavior: 'smooth' });
+    }
+}
+
+(function initLeadsTopScrollbar() {
+    const topBar = document.getElementById('leadsTopScrollbar');
+    const spacer = document.getElementById('leadsTopScrollbarSpacer');
+    const wrap = document.getElementById('leadsTableScrollWrap');
+    const table = document.getElementById('leadsDataTable');
+    if (!topBar || !spacer || !wrap || !table) return;
+
+    const updateWidth = () => {
+        spacer.style.width = table.scrollWidth + 'px';
+    };
+
+    let syncingTop = false;
+    let syncingBottom = false;
+
+    topBar.addEventListener('scroll', () => {
+        if (syncingTop) { syncingTop = false; return; }
+        syncingBottom = true;
+        wrap.scrollLeft = topBar.scrollLeft;
+    });
+
+    wrap.addEventListener('scroll', () => {
+        if (syncingBottom) { syncingBottom = false; return; }
+        syncingTop = true;
+        topBar.scrollLeft = wrap.scrollLeft;
+    });
+
+    updateWidth();
+    window.addEventListener('resize', updateWidth);
+})();
 </script>
 @endpush
 @endsection
