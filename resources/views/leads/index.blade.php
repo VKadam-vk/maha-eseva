@@ -188,8 +188,8 @@
     }
 </style>
 
-<div class="erp-card">
-    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap;">
+<div class="erp-card" style="overflow: visible;">
+    <div style="position: -webkit-sticky; position: sticky; top: 68px; z-index: 35; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; border-radius: 16px 16px 0 0; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08); flex-wrap: wrap;">
         <div id="leadsTopScrollbar" style="flex: 1; min-width: 220px; overflow-x: auto; overflow-y: hidden; height: 16px;">
             <div id="leadsTopScrollbarSpacer" style="height: 1px;"></div>
         </div>
