@@ -768,7 +768,15 @@
                 Reminders Desk
             </h1>
             <p>
-                @if($mode === 'overdue')
+                @if($mode === 'due_today')
+                    <span style="color: #dc2626; font-weight: 700;">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Overdue ({{ $overdueCount }})
+                    </span>
+                    <span style="color: #94a3b8; margin: 0 6px;">+</span>
+                    <span style="color: #16a34a; font-weight: 700;">
+                        <i class="fa-solid fa-bolt"></i> Today ({{ $todayCount }}) &mdash; {{ \Carbon\Carbon::parse($today)->format('d M Y') }}
+                    </span>
+                @elseif($mode === 'overdue')
                     <span style="color: #dc2626; font-weight: 700;">
                         <i class="fa-solid fa-triangle-exclamation"></i> Overdue Reminders (Pending from past dates)
                     </span>
@@ -793,22 +801,17 @@
         </div>
 
         <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
-            <!-- Quick Date Pills (Overdue, Today, Tomorrow, All) -->
+            <!-- Quick Date Pills (Overdue & Today, Tomorrow, All) -->
             <div class="date-pills-group">
-                <!-- Overdue Pill (First) -->
-                <a href="{{ route('followups.index', ['mode' => 'overdue']) }}"
-                   class="date-pill-btn {{ $mode === 'overdue' ? 'active' : '' }}"
-                   title="Overdue Reminders (Pending from past dates)">
-                    <i class="fa-solid fa-triangle-exclamation" style="color: {{ $mode === 'overdue' ? '#fff' : '#e11d48' }};"></i> Overdue
-                    <span class="date-pill-badge" style="background: {{ $mode === 'overdue' ? 'rgba(255,255,255,0.3)' : '#fee2e2' }}; color: {{ $mode === 'overdue' ? '#fff' : '#b91c1c' }};">{{ $overdueCount }}</span>
-                </a>
-
-                <!-- Today Pill -->
-                <a href="{{ route('followups.index', ['date' => $today]) }}"
-                   class="date-pill-btn {{ (!$mode && $selectedDate === $today) ? 'active' : '' }}"
-                   title="Today's Reminders">
-                    <i class="fa-solid fa-bolt"></i> Today
-                    <span class="date-pill-badge">{{ $todayCount }}</span>
+                <!-- Combined Overdue & Today Pill (Default) -->
+                @php
+                    $isDueTodayActive = $mode === 'due_today' || $mode === 'overdue' || (!$mode && $selectedDate === $today);
+                @endphp
+                <a href="{{ route('followups.index', ['mode' => 'due_today']) }}"
+                   class="date-pill-btn {{ $isDueTodayActive ? 'active' : '' }}"
+                   title="Overdue ({{ $overdueCount }}) + Today ({{ $todayCount }}) Reminders">
+                    <i class="fa-solid fa-bell" style="color: {{ $isDueTodayActive ? '#fff' : '#0284c7' }};"></i> Overdue &amp; Today
+                    <span class="date-pill-badge" style="background: {{ $isDueTodayActive ? 'rgba(255,255,255,0.3)' : '#e0f2fe' }}; color: {{ $isDueTodayActive ? '#fff' : '#0369a1' }};">{{ $overdueCount + $todayCount }}</span>
                 </a>
 
                 <!-- Tomorrow Pill -->
@@ -893,7 +896,9 @@
             <div style="display: flex; align-items: center; gap: 8px;">
                 <i class="fa-solid fa-table-list" style="color: #0284c7; font-size: 15px;"></i>
                 <span style="font-size: 13.5px; font-weight: 800; color: #1e293b;">
-                    @if($selectedDate === $today && !$mode)
+                    @if($mode === 'due_today')
+                        Overdue &amp; Today's Reminders
+                    @elseif($selectedDate === $today && !$mode)
                         Today's Reminders
                     @elseif($selectedDate === $tomorrow && !$mode)
                         Tomorrow's Reminders
@@ -1036,10 +1041,15 @@
                                             </a>
                                         @endif
                                     </div>
-                                    <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #64748b; margin-top: 2px;">
+                                    <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #64748b; margin-top: 2px; flex-wrap: wrap;">
                                         <span style="font-family: var(--font-mono); font-weight: 700; color: #ea580c;">{{ $cust->customer_code }}</span>
                                         @if($cust->mobile)
                                             <strong style="color: #0f172a;">&bull; {{ $cust->mobile }}</strong>
+                                        @endif
+                                        @if($appDate && $appDate < $today && !in_array($stVal, ['COMPLETED', 'DELIVERED', 'READY']))
+                                            <span style="background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px;">OVERDUE &bull; {{ \Carbon\Carbon::parse($appDate)->format('d M') }}</span>
+                                        @elseif($appDate === $today)
+                                            <span style="background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px;">TODAY</span>
                                         @endif
                                     </div>
                                     @if($app->familyMember)

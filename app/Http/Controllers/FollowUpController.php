@@ -29,7 +29,7 @@ class FollowUpController extends Controller
         $selectedDate = $request->get('date');
 
         if (!$selectedDate && !$mode) {
-            $mode = 'overdue';
+            $mode = 'due_today';
         }
 
         // 2. Query Applications with follow_up_date
@@ -57,7 +57,14 @@ class FollowUpController extends Controller
         }
 
         // Filter according to mode or selected date
-        if ($mode === 'overdue') {
+        if ($mode === 'due_today') {
+            $query->where(function ($q) use ($today) {
+                $q->where(function ($sub) use ($today) {
+                    $sub->whereDate('follow_up_date', '<', $today)
+                        ->whereNotIn('work_status', ['COMPLETED', 'DELIVERED', 'READY']);
+                })->orWhereDate('follow_up_date', $today);
+            });
+        } elseif ($mode === 'overdue') {
             $query->whereDate('follow_up_date', '<', $today)
                   ->whereNotIn('work_status', ['COMPLETED', 'DELIVERED', 'READY']);
         } elseif ($mode === 'tomorrow') {
@@ -70,7 +77,14 @@ class FollowUpController extends Controller
             $query->whereDate('follow_up_date', $selectedDate);
         }
 
-        $applications = $query->orderBy('follow_up_date', 'asc')->get();
+        if ($mode === 'due_today') {
+            $applications = $query
+                ->orderByRaw('CASE WHEN DATE(follow_up_date) < ? THEN 0 ELSE 1 END ASC', [$today])
+                ->orderBy('follow_up_date', 'asc')
+                ->get();
+        } else {
+            $applications = $query->orderBy('follow_up_date', 'asc')->get();
+        }
 
         // 3. Counts for quick switcher bar
         $todayCountQuery = Application::whereNotNull('follow_up_date')->whereDate('follow_up_date', $today);
