@@ -421,9 +421,9 @@
         z-index: 85 !important;
         border-left: 2px solid #334155 !important;
         box-shadow: -4px 0 8px rgba(0, 0, 0, 0.25);
-        width: 145px !important;
-        min-width: 145px !important;
-        max-width: 145px !important;
+        width: 195px !important;
+        min-width: 195px !important;
+        max-width: 195px !important;
         box-sizing: border-box !important;
     }
 
@@ -435,9 +435,9 @@
         z-index: 80 !important;
         border-left: 2px solid #cbd5e1 !important;
         box-shadow: -4px 0 8px rgba(0, 0, 0, 0.06);
-        width: 145px !important;
-        min-width: 145px !important;
-        max-width: 145px !important;
+        width: 195px !important;
+        min-width: 195px !important;
+        max-width: 195px !important;
         box-sizing: border-box !important;
     }
 
@@ -1068,7 +1068,7 @@
                                 </button>
                             </div>
                         </th>
-                        <th class="sticky-status-th" style="width: 145px; min-width: 145px; max-width: 145px; color: #f59e0b; text-align: center;">
+                        <th class="sticky-status-th" style="width: 195px; min-width: 195px; max-width: 195px; color: #f59e0b; text-align: center;">
                             <div class="excel-th-inner">
                                 <span>11. Status</span>
                                 <button type="button" class="excel-col-filter-btn" data-col="status" title="Filter by Status">
@@ -2485,7 +2485,7 @@ function getCommittedRowInnerHtml(app) {
         </td>
         <td class="sticky-status-td" style="padding: 4px 6px;">
             <div style="display: flex; align-items: center; gap: 4px;">
-                <select id="crow_status_${app.id}" class="excel-status-input font-bold status-select" style="flex: 1;"
+                <select id="crow_status_${app.id}" class="excel-status-input font-bold status-select" style="flex: 1; min-width: 0;"
                         tabindex="-1"
                         data-prev="${escapeHtml(currentStatus)}"
                         onchange="onCommittedStatusSelectChange(this, ${app.id})">

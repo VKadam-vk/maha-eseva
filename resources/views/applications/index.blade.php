@@ -173,9 +173,9 @@
         z-index: 85 !important;
         border-left: 2px solid #cbd5e1 !important;
         box-shadow: -4px 0 8px rgba(0, 0, 0, 0.06);
-        min-width: 145px;
-        width: 145px;
-        max-width: 145px;
+        min-width: 195px;
+        width: 195px;
+        max-width: 195px;
     }
 
     .sticky-status-td {
@@ -185,9 +185,9 @@
         z-index: 80 !important;
         border-left: 2px solid #cbd5e1 !important;
         box-shadow: -4px 0 8px rgba(0, 0, 0, 0.06);
-        min-width: 145px;
-        width: 145px;
-        max-width: 145px;
+        min-width: 195px;
+        width: 195px;
+        max-width: 195px;
     }
 
     .sheet-table tbody tr:hover .sticky-status-td {
@@ -908,7 +908,7 @@
                                 </button>
                             </div>
                         </th>
-                        <th class="sticky-status-th" style="text-align: center; width: 145px; min-width: 145px; max-width: 145px;">
+                        <th class="sticky-status-th" style="text-align: center; width: 195px; min-width: 195px; max-width: 195px;">
                             <div class="excel-th-inner">
                                 <span>Status</span>
                                 <button type="button" class="excel-col-filter-btn" data-col="status" title="Filter by Status">
