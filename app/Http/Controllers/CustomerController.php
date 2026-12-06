@@ -110,7 +110,9 @@ class CustomerController extends Controller
             ->sort()
             ->values();
 
-        return view('customers.index', compact('customers', 'categories', 'branches', 'occupations', 'cities', 'selectedBranchId'));
+        $activeServices = $user->allowedServices()->with('category')->get();
+
+        return view('customers.index', compact('customers', 'categories', 'branches', 'occupations', 'cities', 'selectedBranchId', 'activeServices'));
     }
 
     /**

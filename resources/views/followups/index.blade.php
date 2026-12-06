@@ -758,6 +758,8 @@
 
 <div class="followup-container">
 
+    @include('partials.services_catalog_bar', ['services' => $activeServices])
+
     <!-- Top Header & Date Navigation Bar -->
     <div class="followup-nav-bar">
         <div class="followup-title-block">

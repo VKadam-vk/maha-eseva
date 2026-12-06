@@ -812,6 +812,8 @@
 
 <div class="cust-profile-container">
 
+    @include('partials.services_catalog_bar', ['services' => $activeServices])
+
     <!-- 1. COMPACT CUSTOMER PROFILE BANNER (Above Total Billed) -->
     <div class="cust-top-banner">
         <div class="cust-header-row">

@@ -92,6 +92,7 @@
         white-space: pre-wrap;
     }
 </style>
+@include('partials.services_catalog_bar', ['services' => $activeServices])
 <div class="page-header">
     <div>
         <h1 class="page-title">Customers CRM & Directory</h1>
