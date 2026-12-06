@@ -2695,7 +2695,7 @@ function updateCustomerCombinedReceiptBtn() {
 
 function openCustomerCombinedReceipt() {
     const ids = Array.from(document.querySelectorAll('.cust-receipt-chk:checked')).map(c => c.value);
-    const apps = ids.map(id => (window.loadedApplications && window.loadedApplications[id]) || (window.committedApplications && window.committedApplications.find(a => a.id == id))).filter(Boolean);
+    const apps = ids.map(id => (typeof loadedApplications !== 'undefined' && loadedApplications[id]) || (window.committedApplications && window.committedApplications.find(a => a.id == id))).filter(Boolean);
     if (window.openCombinedReceiptModal) {
         window.openCombinedReceiptModal({
             name: @json($customer->name),
