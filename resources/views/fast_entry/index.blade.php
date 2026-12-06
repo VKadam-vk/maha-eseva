@@ -1570,7 +1570,7 @@
                         <!-- 1. NAME -->
                         <div class="summary-item summary-item-span-2" title="Customer Name">
                             <span class="summary-label" style="display: flex; align-items: center; justify-content: space-between;">
-                                <span>Name</span>
+                                <span>Name <span style="color: #dc2626;">*</span></span>
                                 <button type="button" onclick="copyCustomerDetailField('cd-inline-name', this)" title="Copy Name"
                                         style="background: none; border: none; color: #0284c7; cursor: pointer; padding: 0 3px; font-size: 11px;">
                                     <i class="fa-regular fa-copy"></i>
@@ -1640,7 +1640,7 @@
 
                         <!-- 7. GENDER -->
                         <div class="summary-item">
-                            <span class="summary-label">Gender</span>
+                            <span class="summary-label">Gender <span style="color: #dc2626;">*</span></span>
                             <select id="cd-inline-gender" class="inline-edit-select" disabled>
                                 <option value="MALE">Male</option>
                                 <option value="FEMALE">Female</option>
@@ -1651,7 +1651,7 @@
                         <!-- 8. OCCUPATION (Click to choose or Add New) -->
                         <div class="summary-item" title="Occupation">
                             <span class="summary-label">
-                                <span>Occupation</span>
+                                <span>Occupation <span style="color: #dc2626;">*</span></span>
                                 <span class="save-indicator" id="ind-occ" style="display: none;">✓ Saved</span>
                             </span>
                             <select id="cd-inline-occ" class="inline-edit-select" disabled onchange="onOccupationSelectChange(this)">
@@ -2873,13 +2873,13 @@ function executeQuickGo(e, confirmCreate = false) {
         btnGo.innerHTML = '<i class="fa-solid fa-arrow-right"></i> Go';
 
         if (res.success) {
-            // Case 1: Customer DOES NOT exist and creation was not yet confirmed
+            // Case 1: Customer DOES NOT exist -> directly create profile without confirmation popup
             if (res.exists === false) {
-                showNewCustomerModal(res.mobile, res.customer_name);
+                executeQuickGo(null, true);
                 return;
             }
 
-            // Case 2: Customer exists or has just been confirmed and created
+            // Case 2: Customer exists or has just been created
             closeNewCustomerModal();
             currentLoadedCustomer = res.customer;
             populateCustomerUI(res.customer, res.is_new);
@@ -2888,11 +2888,27 @@ function executeQuickGo(e, confirmCreate = false) {
             // Link customer to Service Entry row
             document.getElementById('se_customer_id').value = res.customer.id;
 
-            // Show alert banner
-            showAlert(res.is_new ? 'New Customer Registered!' : 'Customer Profile Loaded', res.message);
+            if (res.is_new || isCustomerProfileIncomplete(res.customer)) {
+                enableCustomerEditMode();
+                const nameInp = document.getElementById('cd-inline-name');
+                if (nameInp && /^citizen\s+\d+$/i.test((nameInp.value || '').trim())) {
+                    nameInp.value = '';
+                }
+                if (nameInp) {
+                    nameInp.focus();
+                    nameInp.select();
+                }
+                showAlert(
+                    res.is_new ? 'नवीन प्रोफाईल तयार झाले!' : 'प्रोफाईल अपूर्ण आहे!',
+                    'कृपया ग्राहकाचे Name, Gender आणि Occupation भरून Save करा. त्यानंतरच सेवा देता येईल.'
+                );
+            } else {
+                // Show alert banner
+                showAlert('Customer Profile Loaded', res.message);
 
-            // Focus on Main Service dropdown for immediate row typing!
-            document.getElementById('se_main_service').focus();
+                // Focus on Main Service dropdown for immediate row typing!
+                document.getElementById('se_main_service').focus();
+            }
         } else {
             alert('Error: ' + (res.message || 'Failed to process customer.'));
         }
@@ -3310,6 +3326,17 @@ function cancelCustomerEditMode() {
     lockCustomerFields();
 }
 
+function isCustomerProfileIncomplete(cust) {
+    if (!cust) return true;
+    const nm = (cust.name || '').trim();
+    const g = (cust.gender || '').trim();
+    const occ = (cust.occupation || '').trim();
+    if (!nm || /^citizen\s+\d+$/i.test(nm)) return true;
+    if (!g) return true;
+    if (!occ) return true;
+    return false;
+}
+
 function saveCustomerInlineDetails() {
     if (!currentLoadedCustomer) return;
 
@@ -3317,14 +3344,26 @@ function saveCustomerInlineDetails() {
     const name = (document.getElementById('cd-inline-name')?.value || '').trim();
     const rawMobile = (document.getElementById('cd-inline-mobile')?.value || '').trim();
     const altMobile = (document.getElementById('cd-inline-alt-mobile')?.value || '').trim();
-    const gender = document.getElementById('cd-inline-gender')?.value || 'MALE';
+    const gender = (document.getElementById('cd-inline-gender')?.value || '').trim();
     const dob = document.getElementById('cd-inline-dob')?.value || '';
-    const occ = document.getElementById('cd-inline-occ')?.value || '';
+    const occ = (document.getElementById('cd-inline-occ')?.value || '').trim();
     const email = (document.getElementById('cd-inline-email')?.value || '').trim();
 
-    if (!name) {
-        alert('Please enter customer full name.');
+    if (!name || /^citizen\s+\d+$/i.test(name)) {
+        alert('कृपया ग्राहकाचे पूर्ण नाव (Customer Name) टाका!');
         document.getElementById('cd-inline-name')?.focus();
+        return;
+    }
+
+    if (!gender) {
+        alert('कृपया Gender निवडा!');
+        document.getElementById('cd-inline-gender')?.focus();
+        return;
+    }
+
+    if (!occ) {
+        alert('कृपया Occupation (व्यवसाय) निवडा!');
+        document.getElementById('cd-inline-occ')?.focus();
         return;
     }
 
@@ -3398,6 +3437,7 @@ function saveCustomerInlineDetails() {
             lockCustomerFields();
 
             showAlert('Success', 'Customer details saved successfully!');
+            document.getElementById('se_main_service')?.focus();
         } else {
             alert(res.message || 'Failed to save customer details.');
         }
@@ -5272,6 +5312,27 @@ function saveActiveServiceRow() {
     if (!custId) {
         alert('Please enter customer name & mobile number on the left and click Go first!');
         document.getElementById('fe_mobile').focus();
+        return;
+    }
+
+    if (isCustomerEditing) {
+        alert('कृपया आधी Customer Details मधील Save बटणावर क्लिक करून ग्राहकाची माहिती जतन करा!');
+        document.getElementById('btn-customer-save')?.focus();
+        return;
+    }
+
+    if (isCustomerProfileIncomplete(currentLoadedCustomer)) {
+        alert('आधी ग्राहकाचे Name, Gender आणि Occupation भरून Save करा, त्यानंतरच सेवा देता येईल!');
+        enableCustomerEditMode();
+        const nameInp = document.getElementById('cd-inline-name');
+        if (nameInp && /^citizen\s+\d+$/i.test((nameInp.value || '').trim())) {
+            nameInp.value = '';
+        }
+        if (nameInp && !nameInp.value.trim()) {
+            nameInp.focus();
+        } else if (!(document.getElementById('cd-inline-occ')?.value || '').trim()) {
+            document.getElementById('cd-inline-occ')?.focus();
+        }
         return;
     }
 
