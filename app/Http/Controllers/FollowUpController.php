@@ -33,7 +33,7 @@ class FollowUpController extends Controller
         }
 
         // 2. Query Applications with follow_up_date
-        $query = Application::with(['customer', 'service.category', 'assignedEmployee.user', 'payments'])
+        $query = Application::with(['customer', 'familyMember', 'service.category', 'assignedEmployee.user', 'payments'])
             ->whereNotNull('follow_up_date');
 
         if ($user->tenant_id) {

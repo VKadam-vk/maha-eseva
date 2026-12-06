@@ -1042,6 +1042,13 @@
                                             <strong style="color: #0f172a;">&bull; {{ $cust->mobile }}</strong>
                                         @endif
                                     </div>
+                                    @if($app->familyMember)
+                                        <div style="margin-top: 4px;">
+                                            <span class="badge" style="background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px;" title="Beneficiary: {{ $app->familyMember->name }} ({{ $app->familyMember->relation_label }})">
+                                                <i class="fa-solid fa-users" style="font-size: 10px;"></i> For: {{ $app->familyMember->name }} ({{ $app->familyMember->relation_label }})
+                                            </span>
+                                        </div>
+                                    @endif
                                 @else
                                     <span style="color: #94a3b8; font-style: italic; font-size: 12.5px;">No Customer</span>
                                 @endif
