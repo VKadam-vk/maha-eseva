@@ -122,6 +122,7 @@ class CustomerController extends Controller
     {
         $user = Auth::user();
         $categories = CustomerCategory::all();
+        $occupations = $this->getAvailableOccupations($user->tenant_id ?? 1);
 
         $branchesQuery = $user->tenant?->branches()->where('status', 'ACTIVE');
         if ($user->branch_id) {
@@ -129,7 +130,7 @@ class CustomerController extends Controller
         }
         $branches = $branchesQuery->get() ?? collect();
 
-        return view('customers.create', compact('categories', 'branches'));
+        return view('customers.create', compact('categories', 'branches', 'occupations'));
     }
 
     /**
@@ -318,9 +319,31 @@ class CustomerController extends Controller
 
         $user = Auth::user();
         $categories = CustomerCategory::all();
+        $occupations = $this->getAvailableOccupations($user->tenant_id ?? 1);
         $branches = $user->tenant?->branches()->where('status', 'ACTIVE')->get() ?? collect();
 
-        return view('customers.edit', compact('customer', 'categories', 'branches'));
+        return view('customers.edit', compact('customer', 'categories', 'branches', 'occupations'));
+    }
+
+    private function getAvailableOccupations(int $tenantId)
+    {
+        $dbOccupations = Customer::where('tenant_id', $tenantId)
+            ->whereNotNull('occupation')
+            ->where('occupation', '!=', '')
+            ->distinct()
+            ->pluck('occupation')
+            ->toArray();
+
+        $defaultOccupations = [
+            'FARMER', 'BUSINESS', 'STUDENT', 'SERVICE', 'HOUSEWIFE',
+            'PRIVATE JOB', 'GOVT EMPLOYEE', 'LABOUR', 'SELF EMPLOYED',
+            'RETIRED', 'DRIVER', 'TAILOR', 'TEACHER', 'ADVOCATE', 'DOCTOR', 'SHOP', 'OTHER'
+        ];
+
+        return collect(array_unique(array_merge($defaultOccupations, array_map('trim', array_map('strtoupper', $dbOccupations)))))
+            ->filter()
+            ->sort()
+            ->values();
     }
 
     /**

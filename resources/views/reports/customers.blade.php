@@ -29,7 +29,7 @@
                     <th>Customer Code</th>
                     <th>Name</th>
                     <th>Mobile</th>
-                    <th>Category</th>
+                    <th>Occupation</th>
                     <th>Gender</th>
                     <th>City / District</th>
                     <th>Branch</th>
@@ -44,8 +44,8 @@
                         <td><strong>{{ $c->name }}</strong></td>
                         <td>{{ $c->mobile }}</td>
                         <td>
-                            @if($c->category)
-                                <span class="badge" style="background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-weight: 700;">{{ $c->category->name }}</span>
+                            @if($c->occupation)
+                                <span class="badge" style="background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-weight: 700;">{{ $c->occupation }}</span>
                             @else
                                 <span style="color: #94a3b8; font-style: italic;">-</span>
                             @endif
