@@ -1772,6 +1772,14 @@
         </div>
 
         <div class="pocket-card-body" style="padding: 0;">
+            <!-- LOCK BANNER WHEN CUSTOMER DETAILS ARE INCOMPLETE / UNSAVED -->
+            <div id="service-entry-lock-banner" style="display: none; padding: 10px 16px; background: #fef2f2; border-bottom: 1.5px solid #fecaca; color: #991b1b; font-size: 12.5px; font-weight: 700; align-items: center; justify-content: space-between; gap: 10px;">
+                <div>
+                    <i class="fa-solid fa-lock" style="margin-right: 6px; color: #dc2626;"></i>
+                    आधी वरील <strong>Customer Details</strong> मधील <strong>Name *</strong>, <strong>Gender *</strong> आणि <strong>Occupation *</strong> भरून <strong>Save</strong> करा — त्यानंतरच नवीन सेवा जोडण्याचे ऑप्शन्स चालू (Enable) होतील!
+                </div>
+            </div>
+
             <!-- STATUS COMBOBOX DATALIST (Supports Typing + Service-Specific Options) -->
             <datalist id="status-datalist">
                 <option value="IN_PROGRESS">IN_PROGRESS</option>
@@ -3222,6 +3230,8 @@ function lockCustomerFields() {
 
     const editBtns = document.getElementById('cd-editing-buttons');
     if (editBtns) editBtns.style.display = 'none';
+
+    updateServiceEntryLockState();
 }
 
 function copyCustomerDetailField(inputId, btn) {
@@ -3298,6 +3308,8 @@ function enableCustomerEditMode() {
         nameInp.focus();
         nameInp.select();
     }
+
+    updateServiceEntryLockState();
 }
 
 function cancelCustomerEditMode() {
@@ -3336,6 +3348,48 @@ function isCustomerProfileIncomplete(cust) {
     if (!occ) return true;
     return false;
 }
+
+function updateServiceEntryLockState() {
+    const activeRow = document.getElementById('active-service-row');
+    const banner = document.getElementById('service-entry-lock-banner');
+    if (!activeRow) return;
+
+    const shouldLock = !currentLoadedCustomer || isCustomerEditing || isCustomerProfileIncomplete(currentLoadedCustomer);
+
+    if (shouldLock) {
+        if (banner) {
+            banner.style.display = currentLoadedCustomer ? 'flex' : 'none';
+        }
+        activeRow.style.opacity = '0.42';
+        activeRow.style.pointerEvents = 'none';
+        activeRow.style.filter = 'grayscale(0.5)';
+        activeRow.querySelectorAll('input, select, button').forEach(el => {
+            if (!el.hasAttribute('data-pre-lock-disabled')) {
+                el.setAttribute('data-pre-lock-disabled', el.disabled ? '1' : '0');
+            }
+            el.disabled = true;
+        });
+    } else {
+        if (banner) banner.style.display = 'none';
+        activeRow.style.opacity = '';
+        activeRow.style.pointerEvents = '';
+        activeRow.style.filter = '';
+        activeRow.querySelectorAll('input, select, button').forEach(el => {
+            const wasDisabled = el.getAttribute('data-pre-lock-disabled') === '1';
+            el.removeAttribute('data-pre-lock-disabled');
+            if (el.id === 'se_sub_service_select') {
+                const mainVal = document.getElementById('se_main_service')?.value || '';
+                el.disabled = !mainVal;
+            } else {
+                el.disabled = wasDisabled;
+            }
+        });
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    updateServiceEntryLockState();
+});
 
 function saveCustomerInlineDetails() {
     if (!currentLoadedCustomer) return;
