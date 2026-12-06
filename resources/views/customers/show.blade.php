@@ -997,6 +997,11 @@
                 </span>
             </div>
             <div style="display: flex; gap: 10px; align-items: center;">
+                <button type="button" id="btn-cust-combined-receipt" onclick="openCustomerCombinedReceipt()"
+                        style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 6px; border: 1.5px solid #475569; background: #1e293b; color: #94a3b8; font-size: 11.5px; font-weight: 700; cursor: not-allowed;"
+                        disabled title="Select services using checkboxes to print/share combined receipt">
+                    <i class="fa-solid fa-receipt"></i> Combined Receipt (<span id="cust-combined-receipt-count">0</span>)
+                </button>
                 <div id="customer-show-filter-toolbar"></div>
                 <span id="services-badge" class="badge" style="background: #1e293b; color: #38bdf8; border: 1px solid #334155; font-weight: 800; font-size: 11.5px;">
                     {{ $customer->applications->count() }} Services
@@ -1030,7 +1035,14 @@
             <table id="customer-services-table" class="pocket-excel-table">
                 <thead>
                     <tr>
-                        <th style="width: 175px; min-width: 175px; padding: 8px 10px;"># SR Number</th>
+                        <th style="width: 175px; min-width: 175px; padding: 8px 10px;">
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <input type="checkbox" id="cust-select-all-receipt" onchange="toggleAllCustomerReceiptChecks(this.checked)"
+                                       title="Select All Services for Combined Receipt"
+                                       style="width: 14px; height: 14px; cursor: pointer; accent-color: #16a34a;">
+                                <span># SR Number</span>
+                            </div>
+                        </th>
                         <th style="min-width: 150px;">
                             <div class="excel-th-inner">
                                 <span>1. Main Service *</span>
@@ -2348,8 +2360,11 @@ function getCommittedRowInnerHtml(app) {
 
     return `
         <td class="font-mono" style="width: 175px; min-width: 175px; white-space: nowrap; user-select: text; cursor: default; padding: 6px 10px;">
-            <div style="font-weight: 800; color: #0f172a; font-size: 12.5px; line-height: 1.25;">
-                ${escapeHtml(app.application_number)}
+            <div style="display: flex; align-items: center; gap: 6px; font-weight: 800; color: #0f172a; font-size: 12.5px; line-height: 1.25;">
+                <input type="checkbox" class="cust-receipt-chk" value="${app.id}" onchange="updateCustomerCombinedReceiptBtn()"
+                       title="Select for Combined Receipt"
+                       style="width: 14px; height: 14px; cursor: pointer; accent-color: #16a34a; flex-shrink: 0;">
+                <span>${escapeHtml(app.application_number)}</span>
             </div>
             <div style="font-size: 10.5px; color: #64748b; font-weight: 600; margin-top: 3px; white-space: nowrap;">
                 <i class="fa-regular fa-clock" style="font-size: 9px; color: #94a3b8; margin-right: 2px;"></i>${escapeHtml(app.application_date_time || app.application_date || 'Today')}
@@ -2643,6 +2658,50 @@ function openReceiptModal(appId) {
         });
     } else {
         window.open(`/applications/${appId}/receipt`, '_blank');
+    }
+}
+
+function toggleAllCustomerReceiptChecks(checked) {
+    document.querySelectorAll('.cust-receipt-chk').forEach(chk => {
+        const row = chk.closest('tr');
+        if (!row || row.style.display !== 'none') {
+            chk.checked = checked;
+        }
+    });
+    updateCustomerCombinedReceiptBtn();
+}
+
+function updateCustomerCombinedReceiptBtn() {
+    const checked = document.querySelectorAll('.cust-receipt-chk:checked');
+    const btn = document.getElementById('btn-cust-combined-receipt');
+    const cnt = document.getElementById('cust-combined-receipt-count');
+    if (cnt) cnt.textContent = checked.length;
+    if (btn) {
+        if (checked.length > 0) {
+            btn.disabled = false;
+            btn.style.background = '#16a34a';
+            btn.style.borderColor = '#15803d';
+            btn.style.color = '#ffffff';
+            btn.style.cursor = 'pointer';
+        } else {
+            btn.disabled = true;
+            btn.style.background = '#1e293b';
+            btn.style.borderColor = '#475569';
+            btn.style.color = '#94a3b8';
+            btn.style.cursor = 'not-allowed';
+        }
+    }
+}
+
+function openCustomerCombinedReceipt() {
+    const ids = Array.from(document.querySelectorAll('.cust-receipt-chk:checked')).map(c => c.value);
+    const apps = ids.map(id => (window.loadedApplications && window.loadedApplications[id]) || (window.committedApplications && window.committedApplications.find(a => a.id == id))).filter(Boolean);
+    if (window.openCombinedReceiptModal) {
+        window.openCombinedReceiptModal({
+            name: @json($customer->name),
+            code: @json($customer->customer_code),
+            mobile: @json($customer->mobile)
+        }, apps);
     }
 }
 
@@ -3841,4 +3900,5 @@ refreshAllStatusDropdowns();
 </script>
 @include('partials.status_reorder_modal')
 @endpush
+@include('partials.combined_receipt_modal')
 @endsection

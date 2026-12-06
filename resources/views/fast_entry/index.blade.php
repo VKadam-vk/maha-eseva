@@ -1761,6 +1761,11 @@
                 <span>CUSTOMER SERVICES (New Service Entry Row on Top + All Services Below)</span>
             </div>
             <div style="display: flex; gap: 10px; align-items: center;">
+                <button type="button" id="fe-btn-combined-receipt" onclick="openFastEntryCombinedReceipt()"
+                        style="display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 6px; border: 1.5px solid #475569; background: #1e293b; color: #94a3b8; font-size: 11.5px; font-weight: 700; cursor: not-allowed;"
+                        disabled title="Select services using checkboxes to print/share combined receipt">
+                    <i class="fa-solid fa-receipt"></i> Combined Receipt (<span id="fe-combined-receipt-count">0</span>)
+                </button>
                 <div id="fast-entry-filter-toolbar"></div>
                 <span id="services-badge" class="pocket-badge-neutral" style="background: #1e293b; color: #38bdf8; border: 1px solid #334155;">
                     0 Services
@@ -1796,7 +1801,14 @@
                 <table id="fast-entry-table" class="pocket-excel-table">
                     <thead>
                         <tr>
-                            <th style="width: 180px; min-width: 180px; max-width: 180px; padding: 8px 10px;"># SR Number</th>
+                            <th style="width: 180px; min-width: 180px; max-width: 180px; padding: 8px 10px;">
+                                <div style="display: flex; align-items: center; gap: 6px;">
+                                    <input type="checkbox" id="fe-select-all-receipt" onchange="toggleAllFastEntryReceiptChecks(this.checked)"
+                                           title="Select All Services for Combined Receipt"
+                                           style="width: 14px; height: 14px; cursor: pointer; accent-color: #16a34a;">
+                                    <span># SR Number</span>
+                                </div>
+                            </th>
                             <th style="min-width: 160px;">
                                 <div class="excel-th-inner">
                                     <span>1. Main Service *</span>
@@ -4592,8 +4604,11 @@ function getCommittedRowInnerHtml(app) {
 
     return `
         <td class="font-mono" style="width: 180px; min-width: 180px; max-width: 180px; white-space: nowrap; user-select: text; cursor: default; padding: 6px 10px; box-sizing: border-box;">
-            <div style="font-weight: 800; color: #0f172a; font-size: 12.5px; line-height: 1.25; letter-spacing: -0.2px;">
-                ${escapeHtml(app.application_number)}
+            <div style="display: flex; align-items: center; gap: 6px; font-weight: 800; color: #0f172a; font-size: 12.5px; line-height: 1.25; letter-spacing: -0.2px;">
+                <input type="checkbox" class="fe-receipt-chk" value="${app.id}" onchange="updateFastEntryCombinedReceiptBtn()"
+                       title="Select for Combined Receipt"
+                       style="width: 14px; height: 14px; cursor: pointer; accent-color: #16a34a; flex-shrink: 0;">
+                <span>${escapeHtml(app.application_number)}</span>
             </div>
             <div style="font-size: 11px; color: #64748b; font-weight: 600; margin-top: 3px; white-space: nowrap;">
                 ${escapeHtml(app.formatted_date_time || (app.application_date ? app.application_date : 'Today'))}
@@ -4816,6 +4831,50 @@ function openQuickReceiptModal(appId) {
         window.showReceiptModal(app);
     } else {
         window.open(`/applications/${appId}/receipt`, '_blank');
+    }
+}
+
+function toggleAllFastEntryReceiptChecks(checked) {
+    document.querySelectorAll('.fe-receipt-chk').forEach(chk => {
+        const row = chk.closest('tr');
+        if (!row || row.style.display !== 'none') {
+            chk.checked = checked;
+        }
+    });
+    updateFastEntryCombinedReceiptBtn();
+}
+
+function updateFastEntryCombinedReceiptBtn() {
+    const checked = document.querySelectorAll('.fe-receipt-chk:checked');
+    const btn = document.getElementById('fe-btn-combined-receipt');
+    const cnt = document.getElementById('fe-combined-receipt-count');
+    if (cnt) cnt.textContent = checked.length;
+    if (btn) {
+        if (checked.length > 0) {
+            btn.disabled = false;
+            btn.style.background = '#16a34a';
+            btn.style.borderColor = '#15803d';
+            btn.style.color = '#ffffff';
+            btn.style.cursor = 'pointer';
+        } else {
+            btn.disabled = true;
+            btn.style.background = '#1e293b';
+            btn.style.borderColor = '#475569';
+            btn.style.color = '#94a3b8';
+            btn.style.cursor = 'not-allowed';
+        }
+    }
+}
+
+function openFastEntryCombinedReceipt() {
+    const ids = Array.from(document.querySelectorAll('.fe-receipt-chk:checked')).map(c => c.value);
+    const apps = ids.map(id => (window.loadedApplications && window.loadedApplications[id]) || (window.committedApplications && window.committedApplications.find(a => a.id == id))).filter(Boolean);
+    if (window.openCombinedReceiptModal && currentLoadedCustomer) {
+        window.openCombinedReceiptModal({
+            name: currentLoadedCustomer.name || 'Customer',
+            code: currentLoadedCustomer.customer_code || '-',
+            mobile: currentLoadedCustomer.mobile || ''
+        }, apps);
     }
 }
 
@@ -6290,4 +6349,5 @@ refreshAllStatusDropdowns();
 </script>
 @include('partials.status_reorder_modal')
 @endpush
+@include('partials.combined_receipt_modal')
 @endsection
