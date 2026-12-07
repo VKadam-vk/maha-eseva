@@ -1045,16 +1045,16 @@ tr.service-row-locked {
     position: relative;
 }
 
-tr.recent-row-locked input,
+tr.recent-row-locked input:not([type="checkbox"]),
 tr.recent-row-locked select,
 tr.recent-row-locked textarea,
-tr.followup-row-locked input,
+tr.followup-row-locked input:not([type="checkbox"]),
 tr.followup-row-locked select,
 tr.followup-row-locked textarea,
-tr.committed-row-locked input,
+tr.committed-row-locked input:not([type="checkbox"]),
 tr.committed-row-locked select,
 tr.committed-row-locked textarea,
-tr.service-row-locked input,
+tr.service-row-locked input:not([type="checkbox"]),
 tr.service-row-locked select,
 tr.service-row-locked textarea {
     pointer-events: none !important;
@@ -1067,6 +1067,17 @@ tr.service-row-locked textarea {
     -webkit-appearance: none !important;
     -moz-appearance: none !important;
     appearance: none !important;
+}
+
+tr.committed-row-locked input[type="checkbox"],
+tr.recent-row-locked input[type="checkbox"],
+tr.followup-row-locked input[type="checkbox"],
+tr.service-row-locked input[type="checkbox"] {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    -webkit-appearance: checkbox !important;
+    -moz-appearance: checkbox !important;
+    appearance: auto !important;
 }
 
 /* Hide number spinner buttons when row is locked */
