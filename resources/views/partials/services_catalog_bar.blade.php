@@ -116,7 +116,10 @@
         <button type="button" onclick="closeSharedCatalogDocs()" style="background: transparent; border: none; color: #ffffff; font-size: 22px; cursor: pointer; line-height: 1;">&times;</button>
     </div>
     <div id="shared_catalog_docs_body" style="padding: 16px 18px; overflow-y: auto; max-height: 60vh;"></div>
-    <div style="padding: 12px 18px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: flex-end;">
+    <div style="padding: 12px 18px; background: #f8fafc; border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+        <button type="button" id="shared_catalog_docs_copy_btn" onclick="copySharedCatalogDocs(this)" style="padding: 7px 15px; border-radius: 7px; border: 1.5px solid #3b82f6; background: #eff6ff; color: #1d4ed8; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+            <i class="fa-regular fa-copy"></i> Copy Documents List
+        </button>
         <button type="button" onclick="closeSharedCatalogDocs()" style="padding: 7px 16px; border-radius: 7px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; font-size: 12.5px; font-weight: 700; cursor: pointer;">Close</button>
     </div>
 </div>
@@ -124,6 +127,7 @@
 <script>
 const sharedCatalogServicesList = @json($catalogServices->values());
 let currentSharedCatalogService = null;
+let currentSharedCatalogDocsArr = [];
 
 function escapeSharedCatalogHtml(text) {
     const div = document.createElement('div');
@@ -300,6 +304,8 @@ function openSharedCatalogDocs() {
         }
     }
 
+    currentSharedCatalogDocsArr = docsArr;
+
     if (bodyEl) {
         if (docsArr.length > 0) {
             bodyEl.innerHTML = docsArr.map(doc => {
@@ -324,6 +330,50 @@ function openSharedCatalogDocs() {
 function closeSharedCatalogDocs() {
     document.getElementById('shared_catalog_docs_backdrop').style.display = 'none';
     document.getElementById('shared_catalog_docs_modal').style.display = 'none';
+}
+
+function copySharedCatalogDocs(btn) {
+    if (!currentSharedCatalogService) return;
+    const mainName = currentSharedCatalogService.main_service_name || 'Service';
+    const subName = currentSharedCatalogService.sub_service_name || '';
+    const header = subName ? `*${mainName} - ${subName}*` : `*${mainName}*`;
+
+    const lines = currentSharedCatalogDocsArr.map((doc, idx) => {
+        const docText = typeof doc === 'object' ? (doc.name || JSON.stringify(doc)) : doc;
+        return `${idx + 1}. ${docText}`;
+    });
+
+    const textToCopy = lines.length > 0
+        ? `${header}\nRequired Documents:\n${lines.join('\n')}`
+        : `${header}\nNo specific documents required.`;
+
+    const onCopied = () => {
+        if (btn) {
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+            btn.style.background = '#dcfce7';
+            btn.style.borderColor = '#16a34a';
+            btn.style.color = '#15803d';
+            setTimeout(() => {
+                btn.innerHTML = orig;
+                btn.style.background = '#eff6ff';
+                btn.style.borderColor = '#3b82f6';
+                btn.style.color = '#1d4ed8';
+            }, 1800);
+        }
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(textToCopy).then(onCopied).catch(() => {});
+    } else {
+        const ta = document.createElement('textarea');
+        ta.value = textToCopy;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        onCopied();
+    }
 }
 
 function openSharedCatalogPortal() {
