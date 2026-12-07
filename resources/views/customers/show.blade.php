@@ -253,7 +253,7 @@
     }
 
     /* Strict Locked Mode for Customer Committed Services */
-    .pocket-excel-table tr.committed-row-locked input,
+    .pocket-excel-table tr.committed-row-locked input:not([type="checkbox"]),
     .pocket-excel-table tr.committed-row-locked select,
     .pocket-excel-table tr.committed-row-locked textarea,
     .pocket-excel-table tr.committed-row-locked .excel-cell-input,
